@@ -3,10 +3,7 @@ import type { WidgetTaskHandlerProps } from 'react-native-android-widget';
 import { Children, isValidElement, type ReactNode } from 'react';
 
 // Native widgets run on Android; replace only that boundary for lifecycle dispatch checks.
-mock.module('react-native-android-widget', () => ({
-  FlexWidget: () => null,
-  TextWidget: () => null,
-}));
+mock.module('react-native-android-widget', () => Object.fromEntries(['FlexWidget', 'TextWidget', 'OverlapWidget', 'SvgWidget'].map(name => [name, Object.assign(() => null, { __name__: name, convertProps: (props: unknown) => props })])));
 
 const { widgetTaskHandler } = await import('../src/widgets/task-handler');
 const { SampleWidget } = await import('../src/widgets/SampleWidget');

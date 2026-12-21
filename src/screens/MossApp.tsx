@@ -1,5 +1,5 @@
 import { randomUUID } from 'expo-crypto';
-import { useCallback, useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, AppState, BackHandler, Linking, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { getWidgetInfo, type WidgetConfigurationScreenProps } from 'react-native-android-widget';
 import { instances, widgetBridge } from '../instances/native';
@@ -8,9 +8,9 @@ import { redrawWidgets, widgetElement } from '../widgets/runtime';
 import { Wallet } from './Wallet';
 import { ChubbyIcon } from '../components/ChubbyIcon';
 import { colors } from '../theme';
-import { createConnection, type Connected, type Connection } from '../vercel/connection';
+import { createConnection, type Connected } from '../vercel/connection';
 import { onCredentialsChanged, secureVault } from '../vercel/storage';
-import { DeploymentPreview, deploymentStateLabel } from './DeploymentPreview';
+import { ResourceSetup } from './ResourceSetup';
 import { InfoPage, type InfoRoute } from './InfoPage';
 import { Button, ReducedMotion, s } from './ui';
 
@@ -32,44 +32,8 @@ async function readWallet() {
   return stored.filter(item => live.some(info => info.widgetId === item.widgetId));
 }
 
-function ResourceSetup({ state, connection, medium, changeSize, choose, save, editing, saving, ready }: {
-  save: () => void; editing: boolean; saving: boolean; ready: boolean;
-  state: Connected; connection: Connection; medium: boolean; changeSize: (value: boolean) => void;
-  choose: (value: 'teams' | 'projects' | 'disconnect') => void;
-}) {
-  const teamName = state.teams.find(team => team.id === state.teamId)?.name ?? (state.teamId ? 'Selected team' : 'Token default scope');
-  const projectName = state.projects.kind === 'ready' ? state.projects.value.find(project => project.id === state.projectId)?.name ?? 'All projects' : 'Choose a project';
-  return <>
-    <View style={s.header}><Text style={s.title}>{state.account}</Text><Button quiet label="Disconnect" onPress={() => choose('disconnect')} /></View>
-    <Text style={s.note}>One Vercel connection is active. Disconnect before connecting another account.</Text>
-    <Text style={s.title}>Account or team</Text><Button quiet label={teamName} onPress={() => choose('teams')} />
-    <Text style={s.title}>Project scope</Text>
-    <Button quiet label={projectName} disabled={state.projects.kind !== 'ready' || state.projects.value.length === 0} onPress={() => choose('projects')} />
-    {state.projects.kind === 'loading' && <ActivityIndicator accessibilityLabel="Loading projects" color={colors.forest} />}
-    {state.projects.kind === 'error' && <><Text accessibilityLiveRegion="polite" style={s.error}>{state.projects.message}</Text><Button quiet label="Retry projects" onPress={() => { void connection.selectTeam(state.teamId); }} /></>}
-    {state.projects.kind === 'ready' && state.projects.value.length === 0 && <><Text style={s.body}>No accessible projects. Check the token scope or create a project in Vercel.</Text><Button quiet label="Check again" onPress={() => { void connection.selectTeam(state.teamId); }} /></>}
-    <View style={s.row}><Button quiet={medium} selected={!medium} label="Small" onPress={() => changeSize(false)} /><Button quiet={!medium} selected={medium} label="Medium" onPress={() => changeSize(true)} /></View>
-    {state.deployments.kind === 'loading' && <ActivityIndicator accessibilityLabel="Loading production deployments" color={colors.forest} />}
-    {state.deployments.kind === 'error' && <><Text accessibilityLiveRegion="polite" style={s.error}>{state.deployments.message}</Text><Button quiet label="Retry deployments" onPress={() => { void connection.selectProject(state.projectId); }} /></>}
-    {state.deployments.kind === 'ready' && <>
-      <DeploymentPreview updatedAt={state.deployments.value.fetchedAt} items={state.deployments.value.items} medium={medium} allProjects={state.projectId === null} />
-      <Text style={s.note}>Live production data. Latest state describes one deployment, not overall account health.</Text>
-      {state.deployments.value.items.length > 0 && <>
-        <Text accessibilityRole="header" style={s.title}>Deployment history</Text>
-        {state.deployments.value.items.map(item => <View key={item.id} style={s.divider}>
-          <View style={s.header}><Text style={s.historyName}>{item.projectName}</Text><Text style={s.historyName}>{deploymentStateLabel(item.state)}</Text></View>
-          <Text style={s.note}>Production</Text><Text style={s.body}>{item.description}</Text>
-          <Text style={s.note}>{new Date(item.createdAt).toLocaleString()}</Text>
-        </View>)}
-      </>}
-      {state.deployments.value.next && <Button quiet label={state.loadingMore ? 'Loading more…' : 'Load more deployments'} disabled={state.loadingMore} onPress={() => { void connection.loadMore(); }} />}
-    </>}
-    {state.message && <Text accessibilityLiveRegion="polite" style={s.error}>{state.message}</Text>}
-    <Button label={saving ? 'Saving...' : editing ? 'Save changes' : 'Add widget'} disabled={saving || !ready || state.projects.kind !== 'ready' || state.deployments.kind !== 'ready'} onPress={save} />
-  </>;
-}
-
 export function MossApp({ configuration }: { configuration?: WidgetConfigurationScreenProps }) {
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const reduced = useContext(ReducedMotion);
   const [connection] = useState(() => createConnection({ vault: secureVault, newId: randomUUID }));
   const state = useSyncExternalStore(connection.subscribe, connection.getSnapshot);
@@ -87,6 +51,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
     catch { setFeedback('Saved widgets could not be loaded. Retry by reopening Moss.'); }
   }, []);
   const edit = useCallback(async (id: number) => {
+    setFeedback(null);
     try { const live = (await Promise.all(['VercelSmall', 'VercelMedium'].map(getWidgetInfo))).flat(); const item = await instances.editTarget(id, live); if (!item) { setFeedback('This widget is no longer on the home screen.'); return; } setDraftReady(false); setEditing(item); setMedium(item?.size === 'medium'); setRoute('setup'); setDialog(null); if (!item) setDraftReady(true); }
     catch { setFeedback('This widget could not be loaded.'); }
   }, []);
@@ -108,7 +73,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
       await connection.selectProject(editing.projectId);
       const applied = connection.getSnapshot();
       const matched = applied.kind === 'connected' && applied.teamId === editing.teamId && applied.projectId === editing.projectId;
-      if (active) { setDraftReady(matched); if (!matched) setFeedback('The saved scope is unavailable. Choose an accessible team and project before saving.'); }
+      if (active) { setDraftReady(matched); if (!matched && applied.kind === 'connected' && applied.projects.kind === 'ready' && applied.deployments.kind === 'ready') setFeedback('The saved scope is unavailable. Choose an accessible team and project before saving.'); }
     })();
     return () => { active = false; };
   }, [connection, editing, connectionId]);
@@ -145,15 +110,15 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
       if (current.kind === 'connected' && current.connectionId === id) return;
       void connection.restore();
     });
-    void connection.restore();
+    void connection.restore().then(() => { if (!configuration) return redrawWidgets(); }).catch(() => setFeedback('Home-screen widgets could not be updated. Reopen Moss and retry.'));
     return () => { unsubscribe(); connection.dispose(); };
-  }, [connection]);
+  }, [configuration, connection]);
   function cancelSetup() {
     if (saving) return;
     if (state.kind === 'connecting') void connection.disconnect();
     if (configuration) { configuration.setResult('cancel'); return; }
     setEditing(null); setToken('');
-    if (state.kind === 'connecting') void connection.disconnect();
+    setFeedback(null);
     setRoute('catalog');
   }
   useEffect(() => {
@@ -166,11 +131,13 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
     });
     return () => subscription.remove();
   }, [configuration, connection, dialog, route, saving, state.kind]);
-  function openSetup() { setEditing(null); setDraftReady(true); setDialog(null); setRoute('setup'); }
+  function openSetup() { setFeedback(null); setEditing(null); setDraftReady(true); setDialog(null); setRoute('setup'); }
   function page(value: InfoRoute) { setDialog(null); setRoute(value); }
 
+  useEffect(() => { scroll.current?.scrollTo({ y: 0, animated: false }); }, [route, editing?.widgetId]);
+
   return <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
+    <ScrollView ref={scroll} nestedScrollEnabled keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
       {route === 'catalog' ? <>
         <View style={s.header}>
           <View style={s.row}><ChubbyIcon name="leaf" size={36} /><Text style={s.brand}>moss</Text></View>
@@ -187,9 +154,8 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
       </> : <>
         <Button quiet label="Back to widgets" disabled={saving} onPress={cancelSetup} />
         {route === 'setup' ? <>
-          <ChubbyIcon name="vercel" size={36} /><Text accessibilityRole="header" style={s.heading}>Vercel</Text>
-          <Text style={s.body}>Production deployments, at a glance.</Text>
-          {state.kind === 'connected' ? <ResourceSetup state={state} connection={connection} medium={medium} changeSize={setMedium} choose={setDialog} save={() => { void save(); }} editing={!!editing || !!configuration} saving={saving} ready={draftReady && (!editing || editing.connectionId === state.connectionId)} />
+          <View style={s.serviceHeading}><ChubbyIcon name="vercel" size={36} /><Text accessibilityRole="header" style={[s.heading, { marginTop: 0 }]}>Vercel</Text><Text style={s.body}>Deployment widgets</Text></View>
+          {state.kind === 'connected' ? <ResourceSetup state={state} connection={connection} medium={medium} changeSize={setMedium} choose={setDialog} save={() => { void save(); }} editing={!!editing || !!configuration} saving={saving} ready={draftReady && (!editing || editing.connectionId === state.connectionId)} configurePreview={() => scroll.current?.scrollTo({ y: 0, animated: !reduced })} feedback={setFeedback} />
             : state.kind === 'disconnected' ? <>
               <Text style={s.title}>Vercel access token</Text>
               <TextInput accessibilityLabel="Vercel access token" style={s.input} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="off" value={token} onChangeText={setToken} placeholder="Paste an authorized access token" placeholderTextColor={colors.muted} />
@@ -211,7 +177,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
     </ScrollView>
     <Modal transparent visible={dialog !== null} animationType={reduced ? 'none' : 'fade'} onRequestClose={() => setDialog(null)}>
       <View style={s.shade}><View style={s.dialog} accessibilityViewIsModal><ScrollView contentContainerStyle={s.dialogContent} keyboardShouldPersistTaps="handled">
-        {dialog === 'placement' && <><Text style={s.title}>Add to home screen</Text><Text style={s.body}>Android confirms placement. The launcher controls position and resizing.</Text><Button label="Open Android placement" onPress={() => { void place(); }} /><Button quiet label="Done" onPress={() => { setDialog(null); setRoute('catalog'); void reloadWallet(); }} />{feedback && <Text style={s.note}>{feedback}</Text>}</>}
+        {dialog === 'placement' && <><Text style={s.title}>Add to home screen</Text><Text style={s.body}>Android confirms placement. The launcher controls position and resizing.</Text><Button label="Open Android placement" onPress={() => { void place(); }} /><Button quiet label="Done" onPress={() => { setFeedback(null); setDialog(null); setRoute('catalog'); void reloadWallet(); }} />{feedback && <Text style={s.note}>{feedback}</Text>}</>}
         {dialog === 'remove' && editing && <><Text style={s.title}>Remove saved widget?</Text><Text style={s.body}>Only the selected widget settings are removed. Remove its home-screen tile through the launcher.</Text><Button label="Remove this widget" onPress={() => { void (async () => { try { await instances.remove(editing.widgetId); await redrawWidgets(); setEditing(null); setDialog(null); setRoute('catalog'); await reloadWallet(); } catch { setFeedback('Widget settings could not be removed. Retry.'); } })(); }} /></>}
         {dialog === 'services' && <>
           <Text accessibilityRole="header" style={s.title}>Add a widget</Text>

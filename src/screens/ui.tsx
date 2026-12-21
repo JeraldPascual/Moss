@@ -3,8 +3,8 @@ import { Animated, Easing, Pressable, StyleSheet, Text } from 'react-native';
 import { colors, fonts } from '../theme';
 
 export const ReducedMotion = createContext(true);
-export function Button({ label, onPress, disabled = false, quiet = false, selected = false }: {
-  label: string; onPress: () => void; disabled?: boolean; quiet?: boolean; selected?: boolean;
+export function Button({ label, onPress, disabled = false, quiet = false, selected = false, expanded }: {
+  label: string; onPress: () => void; disabled?: boolean; quiet?: boolean; selected?: boolean; expanded?: boolean;
 }) {
   const reduced = useContext(ReducedMotion);
   const [scale] = useState(() => new Animated.Value(1));
@@ -13,7 +13,7 @@ export function Button({ label, onPress, disabled = false, quiet = false, select
     easing: Easing.out(Easing.cubic), useNativeDriver: true,
   }).start();
   return <Animated.View style={{ transform: [{ scale }] }}>
-    <Pressable accessibilityRole="button" accessibilityState={{ disabled, selected }} disabled={disabled}
+    <Pressable accessibilityRole="button" accessibilityState={{ disabled, selected, expanded }} disabled={disabled}
       onPress={onPress} onPressIn={() => animate(true)} onPressOut={() => animate(false)}
       style={({ pressed }) => [s.button, quiet && s.quiet, (disabled || pressed) && s.dim]}>
       <Text style={[s.buttonText, quiet && s.quietText]}>{label}</Text>
@@ -28,6 +28,9 @@ export const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10 },
   brand: { fontFamily: fonts.display, fontSize: 32, color: colors.forest },
   heading: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38, color: colors.forest, marginTop: 8 },
+  section: { gap: 8, marginTop: 8 },
+  serviceHeading: { alignItems: 'center', gap: 8, paddingVertical: 12 },
+  problem: { gap: 12, padding: 16, borderWidth: 1, borderColor: '#B47762', borderRadius: 20 },
   title: { fontFamily: fonts.title, fontSize: 20, color: colors.forest },
   historyName: { fontFamily: fonts.title, fontSize: 16, color: colors.forest, flexShrink: 1 },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.muted },

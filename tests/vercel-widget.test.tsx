@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'bun:test';
 import { Children, isValidElement, type ReactNode } from 'react';
-mock.module('react-native-android-widget', () => ({ FlexWidget: () => null, TextWidget: () => null }));
+mock.module('react-native-android-widget', () => Object.fromEntries(['FlexWidget', 'TextWidget', 'OverlapWidget', 'SvgWidget'].map(name => [name, Object.assign(() => null, { __name__: name, convertProps: (props: unknown) => props })])));
 const { VercelWidget, widgetLayout } = await import('../src/widgets/VercelWidget');
 const settings = { connectionId: 'a', teamId: null, teamName: 'Default', projectId: null, projectName: 'All projects', size: 'small', service: 'vercel', environment: 'production' } satisfies Parameters<typeof VercelWidget>[0]['settings'];
 const items = [1, 2, 3].map(n => ({ id: `d${n}`, projectId: `p${n}`, projectName: `Project ${n}`, environment: 'production', state: 'READY', createdAt: 1700000000000, description: 'Change', dashboardUrl: `https://vercel.com/team/project/d${n}` } satisfies Parameters<typeof VercelWidget>[0]['data']['items'][number]));
@@ -35,4 +35,16 @@ test('a selected-project medium preview retains the selected scope', () => {
 
 test('minimum launcher dimensions omit full-height controls to preserve essential content', () => {
   expect(widgetLayout({ width: 110, height: 110, fontScale: 1 }).minimal).toBe(true);
+});
+
+test('Configure uses Android configuration directly and expanded medium uses more history', () => {
+  const content = nodes(VercelWidget({ settings, data: { items, updatedAt: null, message: null, disconnected: false }, width: 320, height: 520, fontScale: 1, widgetId: 42 }));
+  expect(content.some(n => 'clickAction' in n && n.clickAction === 'OPEN_CONFIGURATION')).toBe(true);
+  expect(widgetLayout({ width: 320, height: 520, fontScale: 1 }).rows).toBeGreaterThan(3);
+});
+
+test('the real widget serializer accepts the layered renderer and controls', async () => {
+  const { buildWidgetTree } = await import('../node_modules/react-native-android-widget/src/api/build-widget-tree');
+  const widget = VercelWidget({ settings, data: { items, updatedAt: null, message: null, disconnected: false }, width: 320, height: 520, fontScale: 1, widgetId: 42 });
+  expect(() => buildWidgetTree(widget)).not.toThrow();
 });

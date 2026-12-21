@@ -38,5 +38,8 @@
     "lint": "eslint . --max-warnings 0",
     "test": "bun test",
     "export:android": "expo export --platform android"
+  },
+  "patchedDependencies": {
+    "react-native-android-widget@0.26.1": "patches/react-native-android-widget@0.26.1.patch"
   }
 }
