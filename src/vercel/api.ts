@@ -1,15 +1,22 @@
 import { z } from 'zod';
 
+export function dashboardUrl(input: string | null | undefined): string | null {
+  if (!input) return null;
+  try { const url = new URL(input); return url.protocol === 'https:' && url.hostname === 'vercel.com' && !url.username && !url.password && !url.port && !url.search && !url.hash ? url.toString() : null; } catch { return null; }
+}
+
 const projectSchema = z.object({ id: z.string().min(1), name: z.string().min(1) });
 const teamSchema = z.object({ id: z.string().min(1), name: z.string().min(1) });
 const cursorSchema = z.union([z.number().int().nonnegative(), z.string().min(1)]).transform(String).nullish().transform(value => value ?? null);
 const paginationSchema = z.object({ next: cursorSchema }).optional();
-const deploymentSchema = z.object({
+export const deploymentSchema = z.object({
   uid: z.string().min(1), name: z.string().min(1), projectId: z.string().min(1),
   state: z.string().min(1), target: z.literal('production'), created: z.number().int().nonnegative(),
+  inspectorUrl: z.string().nullish(),
   meta: z.object({ githubCommitMessage: z.string().optional(), gitlabCommitMessage: z.string().optional(), bitbucketCommitMessage: z.string().optional() }).optional(),
 }).transform(value => ({
   id: value.uid, projectId: value.projectId, projectName: value.name,
+  dashboardUrl: dashboardUrl(value.inspectorUrl),
   state: value.state, createdAt: value.created, environment: value.target,
   description: value.meta?.githubCommitMessage ?? value.meta?.gitlabCommitMessage ?? value.meta?.bitbucketCommitMessage ?? 'Production deployment',
 }));
