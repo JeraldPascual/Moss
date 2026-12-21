@@ -7,8 +7,8 @@ const labels: Record<string, string> = { READY: 'Ready', ERROR: 'Error', BUILDIN
 export const deploymentStateLabel = (state: string) => labels[state] ?? 'Unknown state';
 export function widgetLayout({ width, height, fontScale }: { width: number; height: number; fontScale: number }) {
   const effectiveHeight = height / Math.max(1, fontScale);
-  const medium = width / Math.max(1, fontScale) >= 250 && effectiveHeight >= 150;
-  return { medium, minimal: effectiveHeight < 90, hideProject: effectiveHeight < 50, rows: medium ? Math.max(0, Math.min(3, Math.floor((effectiveHeight - 126) / 48))) : 0 };
+  const medium = width / Math.max(1, fontScale) >= 250 && effectiveHeight >= 164;
+  return { medium, minimal: !medium && effectiveHeight < 170, hideProject: effectiveHeight < 50, rows: medium ? Math.max(0, Math.min(3, Math.floor((effectiveHeight - 116) / 48))) : 0 };
 }
 export function VercelWidget({ settings, data, width, height, fontScale, widgetId = 0 }: {
   settings: WidgetSettings; data: WidgetData; width: number; height: number; fontScale: number; widgetId?: number;
@@ -20,7 +20,7 @@ export function VercelWidget({ settings, data, width, height, fontScale, widgetI
   const state = data.disconnected ? 'Connect Vercel' : latest ? deploymentStateLabel(latest.state) : data.message ? 'Unavailable' : data.updatedAt ? 'No deployments' : 'Loading';
   const timestamp = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
   const status = timestamp ? `Updated ${timestamp}${data.message ? `. ${data.message}` : ''}` : data.message ?? 'Waiting for data';
-  return <FlexWidget {...configure} style={{ width: 'match_parent', height: 'match_parent', backgroundColor: colors.forest, borderRadius: 28, padding: layout.minimal ? 6 : layout.medium ? 8 : 12, justifyContent: 'space-between' }} accessibilityLabel={`Vercel ${settings.projectName}. Production. ${state}. ${status}`}>
+  return <FlexWidget {...configure} style={{ width: 'match_parent', height: 'match_parent', backgroundColor: colors.forest, borderRadius: 28, padding: layout.minimal ? 6 : layout.medium ? 6 : 12, justifyContent: 'space-between' }} accessibilityLabel={`Vercel ${settings.projectName}. Production. ${state}. ${status}`}>
     {!layout.minimal && <TextWidget text="Vercel" maxLines={1} truncate="END" style={{ fontFamily: fonts.body, fontSize: 10, color: colors.onForestMuted }} />}
     <FlexWidget {...action(latest?.dashboardUrl)} style={{ flexDirection: layout.medium ? 'row' : 'column', alignItems: layout.medium ? 'flex-start' : 'center', justifyContent: 'space-between', width: 'match_parent' }}>
       <FlexWidget style={{ flex: layout.medium ? 1 : undefined, alignItems: layout.medium ? 'flex-start' : 'center' }}>
@@ -34,7 +34,7 @@ export function VercelWidget({ settings, data, width, height, fontScale, widgetI
       <FlexWidget style={{ alignItems: 'flex-end' }}><TextWidget text={deploymentStateLabel(item.state)} maxLines={1} style={{ color: item.state === 'ERROR' ? '#FFBFB2' : colors.lime, fontFamily: fonts.title, fontSize: 11 }} /><TextWidget text={new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} maxLines={1} style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 9 }} /></FlexWidget>
     </FlexWidget>)}
     {!layout.minimal && <TextWidget text={status} maxLines={1} truncate="END" style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 10 }} />}
-    {layout.minimal && data.message && !layout.hideProject && <TextWidget text={data.disconnected ? 'Disconnected' : 'Stale or unavailable'} maxLines={1} truncate="END" style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 9 }} />}
+    {layout.minimal && !layout.hideProject && <TextWidget text={status} maxLines={1} truncate="END" style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 9 }} />}
     {!layout.minimal && <FlexWidget style={{ flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}>
       <FlexWidget {...configure} style={{ width: 80, height: 48, alignItems: 'center', justifyContent: 'center' }}><TextWidget text="Configure" style={{ color: colors.lime, fontFamily: fonts.title, fontSize: 10 }} /></FlexWidget>
       <FlexWidget clickAction="REFRESH" style={{ width: 64, height: 48, alignItems: 'center', justifyContent: 'center' }}><TextWidget text="Refresh" style={{ color: colors.lime, fontFamily: fonts.title, fontSize: 10 }} /></FlexWidget>

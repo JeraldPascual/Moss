@@ -32,3 +32,7 @@ test('a selected-project medium preview retains the selected scope', () => {
   expect(content.map(n => n.text)).not.toContain('All projects');
   expect(content.map(n => n.text)).toContain('Project 1');
 });
+
+test('minimum launcher dimensions omit full-height controls to preserve essential content', () => {
+  expect(widgetLayout({ width: 110, height: 110, fontScale: 1 }).minimal).toBe(true);
+});
