@@ -37,5 +37,5 @@ export default {
       backgroundColor: '#173E2C',
     },
   },
-  plugins: ['expo-dev-client', 'expo-font', ['react-native-android-widget', widgets]],
+  plugins: ['expo-dev-client', 'expo-font', ['expo-secure-store', { configureAndroidBackup: true }], ['react-native-android-widget', widgets]],
 } satisfies ExpoConfig;
