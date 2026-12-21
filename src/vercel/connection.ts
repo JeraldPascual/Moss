@@ -51,7 +51,10 @@ export function createConnection({ vault, api = createVercelApi(), newId }: { va
       if (error instanceof VercelError && error.kind === 'authentication') {
         credential = null;
         emit({ kind: 'blocked', message: error.message });
-      } else emit({ ...current, projectId, deployments: more ? current.deployments : { kind: 'error', message: failureMessage(error) }, loadingMore: false, message: more ? failureMessage(error) : null });
+      } else {
+        const retain = more || (projectId === current.projectId && current.deployments.kind === 'ready' && error instanceof VercelError && error.kind !== 'permission');
+        emit({ ...current, projectId, deployments: retain ? current.deployments : { kind: 'error', message: failureMessage(error) }, loadingMore: false, message: retain ? failureMessage(error) : null });
+      }
     }
   }
 
@@ -70,8 +73,14 @@ export function createConnection({ vault, api = createVercelApi(), newId }: { va
       await deployments(null);
     } catch (error) {
       if (operation.id !== generation) return;
-      credential = null;
-      emit({ kind: !save || writing ? 'blocked' : 'disconnected', message: failureMessage(error) });
+      if (!save && error instanceof VercelError && ['network', 'server', 'rate-limit', 'response'].includes(error.kind)) {
+        credential = value;
+        emit({ kind: 'connected', connectionId: value.id, account: 'Saved Vercel connection', teams: [], teamId: value.teamId, projectId: null,
+          projects: { kind: 'error', message: error.message }, deployments: { kind: 'error', message: error.message }, loadingMore: false, message: null });
+      } else {
+        credential = null;
+        emit({ kind: !save || writing ? 'blocked' : 'disconnected', message: failureMessage(error) });
+      }
     }
   }
 
@@ -127,7 +136,9 @@ export function createConnection({ vault, api = createVercelApi(), newId }: { va
         if (writing || (error instanceof VercelError && error.kind === 'authentication')) {
           credential = null;
           emit({ kind: 'blocked', message: failureMessage(error) });
-        } else emit({ ...current, teamId, projectId: null, projects: { kind: 'error', message: failureMessage(error) }, deployments: { kind: 'error', message: failureMessage(error) }, loadingMore: false });
+        } else if (teamId === current.teamId && current.projects.kind === 'ready' && current.deployments.kind === 'ready' && error instanceof VercelError && error.kind !== 'permission') {
+          emit({ ...current, loadingMore: false, message: failureMessage(error) });
+        } else emit({ ...current, teamId, projectId: null, projects: { kind: 'error', message: failureMessage(error) }, deployments: { kind: 'error', message: failureMessage(error) }, loadingMore: false, message: null });
       }
     },
     async selectProject(projectId: string | null) {

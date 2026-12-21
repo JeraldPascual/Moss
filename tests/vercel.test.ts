@@ -178,3 +178,22 @@ describe('Vercel recovery boundaries', () => {
     expect(connection.getSnapshot().kind).toBe('disconnected');
   });
 });
+
+test('offline restore keeps the saved credential and offers retry instead of removal', async () => {
+  const vault = memoryVault(); const online = createConnection(vault, createVercelApi(provider()));
+  await online.restore(); await online.connect('saved-token');
+  const offline = createConnection(vault, createVercelApi(async () => { throw new Error('offline'); }));
+  await offline.restore();
+  expect(offline.getSnapshot()).toMatchObject({ kind: 'connected', projects: { kind: 'error' } });
+  expect((await vault.read())?.token).toBe('saved-token');
+});
+
+test('failed refresh retains a matching scope but never carries data into a different team', async () => {
+  let offline = false; const normal = provider();
+  const connection = createConnection(memoryVault(), createVercelApi((url, options) => offline ? Promise.reject(new Error('offline')) : normal(url, options)));
+  await connection.restore(); await connection.connect('t'); await connection.selectProject('p2');
+  offline = true; await connection.selectTeam(null);
+  expect(connection.getSnapshot()).toMatchObject({ kind: 'connected', projectId: 'p2', deployments: { kind: 'ready' } });
+  await connection.selectTeam('team1');
+  expect(connection.getSnapshot()).toMatchObject({ kind: 'connected', teamId: 'team1', projectId: null, projects: { kind: 'error' }, deployments: { kind: 'error' } });
+});
