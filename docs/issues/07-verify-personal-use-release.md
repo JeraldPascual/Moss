@@ -1,16 +1,10 @@
-# 07: Verify the complete personal-use release
+# 07: Validate v1.0.0
 
-**What to build:** Verify and fix the complete Vercel widget workflow in the installed phone build and configured CI.
+**Status:** blocked by 05. Build and publish only when requested.
 
-**Blocked by:** 05, including its connection, instance, and refresh dependency chain. Ticket 06 is superseded.
+- [ ] Relevant source checks, Android build/signature checks, and available GitHub CI pass.
+- [ ] The [device acceptance matrix](../validation.md#release-acceptance-matrix) passes on the physical phone, with actual versions and coverage recorded.
+- [ ] Guide/About, Privacy/Terms, contact/licensing, and data-handling disclosures match the implemented app; future services stay unavailable.
+- [ ] Remaining limits are documented and the owner approves v1.0.0 before the GitHub release/APK publication.
 
-**Status:** blocked by 05. This is integrated regression and evidence collection, not another implementation of earlier tickets. Build only when requested.
-
-- [ ] Run typecheck, lint, relevant tests, and Android build; report actual results.
-- [ ] On the physical phone verify both add flows, cancellation, reconfiguration, resize, removal, taps, large text, and long content.
-- [ ] Verify the newly ported app UI, launcher icon, bundled fonts, and reduced-motion behavior. This was deferred from 01, not passed by browser approval.
-- [ ] Verify offline/stale/error recovery, process recreation, persistence, deduplication, and connection lifecycle.
-- [ ] Record Android/device/launcher/build versions, defects fixed, remaining limits, and any untested scenarios.
-- [ ] Verify latest GitHub checks and signed commit status if a remote exists; otherwise report unavailable remote verification.
-- [ ] Keep future integrations visibly unavailable and all credentials/data local; do not publish a release without a request.
-- [ ] Check Guide/About and finalize Privacy/Terms against actual data handling, third-party practices, contact details, and licensing before any distribution.
+Native UI/icon/font/motion checks deferred from 01 are included in the matrix. Missing remote/GitHub verification must be reported, not inferred.

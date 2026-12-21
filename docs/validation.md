@@ -77,3 +77,7 @@ Browser checks passed for both service-selection entry points, Vercel selection 
 ## Owner acceptance, 2026-12-22
 
 The owner approved the design baseline and accepted issue 01 without another build, relying on the earlier sample phone test. This closes foundation/design acceptance only. The browser app shell still needs porting into Expo in 02/03; revised native UI, icon/font/motion, and integrated launcher checks remain in 07. Issue 02 is ready. No new APK, phone run, CI result, or provider integration is implied.
+
+## Release acceptance matrix
+
+When a build is requested, record device/Android/launcher/build versions and verify: both add entry points; cancel/edit/remove isolation; small/medium resize; dashboard/configuration taps; long content and large text; icon/fonts/reduced motion; loading/empty/stale/offline/errors; background/process recreation; persistence; deduplicated fetching and authorization boundaries; disconnect/reconnect. Record untested cases, actual CI/commit-signature evidence, and fixed defects. Browser approval does not pass this matrix.

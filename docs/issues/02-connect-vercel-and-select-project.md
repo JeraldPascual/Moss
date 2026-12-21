@@ -1,20 +1,10 @@
-# 02: Vercel connections and project selection
+# 02: Vercel connection and setup
 
-**What to build:** Enter a Vercel token securely, choose an accessible project, and view real production deployment information in Moss.
+**Status:** in progress. Depends on completed 01. No APK build is requested.
 
-**Dependency:** 01, complete.
+- [ ] Native app follows the approved shell/setup and Guide/info design, with future services unavailable.
+- [ ] Vercel connects securely, restores access, and disconnects/reconnects without retaining another account's data.
+- [ ] All projects or one project shows real production deployments, with loading, empty, error, and retry states.
+- [ ] Provider and connection tests pass, including cancellation during fetch and account/scope isolation.
 
-**Status:** ready. No APK build is authorized by this status change.
-
-- [ ] Port the approved catalog shell, service picker, Guide/info pages, and combined connection/setup flow into Expo as needed for this slice. Browser demo globals are not production storage or authentication.
-
-- [ ] Verify official Vercel authentication, team/project scope, production filtering, pagination, and API response contracts.
-- [ ] Offer All projects within the selected account/team and token authorization scope, plus a specific-project filter. Verify both deployment queries; do not treat a latest deployment's state as account-wide health. [Official access-token documentation](https://vercel.com/docs/accounts/access-tokens) confirms scope-aware deployment listing.
-- [ ] Token persists in platform-backed secure storage, never in widget configuration, logs, or source.
-- [ ] Define backup/restore, local disconnect versus provider revocation, cache cleanup, and reconnect identity before storing credentials.
-- [ ] Disconnect removes the credential and affected authorized cache; widgets retain setup references only to show connection-required state. Reconnect uses explicit account/resource selection; an in-flight response cannot restore disconnected data.
-- [ ] Accessible projects are selectable; invalid tokens, restricted access, no projects, loading, and network errors have recovery paths.
-- [ ] Selected project shows validated live production deployment information.
-- [ ] Test connection/project/deployment behavior, disconnect during fetch, reconnect, and account boundaries with controlled provider responses.
-
-Instance placement/edit/removal belongs to 03; scheduling and shared cache mechanics belong to 04. Connection controls can live within service setup rather than requiring a top-level Connections screen.
+[Connection design and API contracts](../vercel-connection.md) carry implementation/security details. Placement and real instance-wallet behavior belong to 03; refresh scheduling belongs to 04.
