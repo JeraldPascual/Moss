@@ -23,7 +23,7 @@ export function ChubbyIcon({ name, size = 32, color = colors.forest }: {
       {name === 'vercel' && <Path d="m16 5 13 22H3Z" fill={color} stroke={color} strokeWidth="2" strokeLinejoin="round" />}
       {name === 'github' && <>
         <Path d="M7 12 6 5l8 4h4l8-4-1 7c3 3 3 9-1 12-4 3-12 3-16 0-4-3-4-9-1-12Z" fill={color} />
-        <Rect x="9" y="15" width="14" height="8" rx="4" fill="#E3DBF4" />
+        <Rect x="9" y="15" width="14" height="8" rx="4" fill={colors.paper} />
         <Path d="M12 18v2m8-2v2M12 26v3m8-3v3" stroke={color} strokeWidth="3" strokeLinecap="round" />
       </>}
       {name === 'copilot' && <>

@@ -30,6 +30,7 @@
     "android": "expo run:android --device",
     "prebuild": "expo prebuild --platform android --no-install",
     "build:apk": "bun scripts/build-apk.ts",
+    "preview:design": "bun scripts/preview-design.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "bun test",

@@ -36,4 +36,8 @@ The native widget boundary is replaced in Bun lifecycle/content checks. Those ch
 
 ## Resume
 
-Use the verified APK for owner-led installation and scrcpy testing, following the [development instructions](../README.md). The local SDK and full JDK are available in ignored task storage. Finish ticket 01's physical acceptance and UI feedback before treating its dependent tickets as unblocked.
+The owner confirmed sample placement and resizing at small, medium, and large on a TECNO LI6 through scrcpy, with supplied screenshots of medium and large layouts. Picker cancellation, tap behavior, multiple instances, and large-text launcher behavior remain unverified.
+
+The follow-up UI source removes logo tiles, adds reduced-motion-aware press feedback, and configures enlarged leaf launcher assets. The browser preview covers catalog, service detail, configuration, connections, widget concepts, and icon masks. Seven views showed no horizontal overflow at default and 200% text on a 390 px browser viewport. These are browser layout checks, not native acceptance of the new source. No new APK was built, as requested.
+
+Review [the UI stages](ui-stages.md) before requesting the next build. Finish ticket 01's physical acceptance and UI feedback before treating its dependent tickets as unblocked.

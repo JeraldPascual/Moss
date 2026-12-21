@@ -40,9 +40,6 @@ yarn-error.*
 /ios
 /android
 
-# Task downloads and native tooling; approved tickets remain tracked.
-.scratch/*
-!.scratch/moss-v1/
-.scratch/moss-v1/*
-!.scratch/moss-v1/issues/
+# Local downloads, tooling, build outputs and logs.
+.scratch/
 .impeccable/review/

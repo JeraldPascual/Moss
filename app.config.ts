@@ -25,12 +25,17 @@ export default {
   name: 'Moss',
   slug: 'moss',
   version: '0.1.0',
+  icon: './assets/branding/moss-icon.png',
   scheme: 'moss',
   platforms: ['android'],
   userInterfaceStyle: 'automatic',
   android: {
     package: 'me.jeraldpascual.moss',
     allowBackup: false,
+    adaptiveIcon: {
+      foregroundImage: './assets/branding/moss-foreground.png',
+      backgroundColor: '#173E2C',
+    },
   },
   plugins: ['expo-dev-client', 'expo-font', ['react-native-android-widget', widgets]],
 } satisfies ExpoConfig;

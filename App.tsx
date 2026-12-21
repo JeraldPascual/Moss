@@ -3,8 +3,8 @@ import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
 import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { useState, type ComponentProps } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useEffect, useState, type ComponentProps } from 'react';
+import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { requestPinWidget, WidgetPreview } from 'react-native-android-widget';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { ChubbyIcon } from './src/components/ChubbyIcon';
@@ -12,15 +12,14 @@ import { colors, fonts } from './src/theme';
 import { SampleWidget } from './src/widgets/SampleWidget';
 
 const plannedServices = [
-  { name: 'Vercel', description: 'Production deployments', icon: 'vercel', background: colors.lime },
-  { name: 'GitHub', description: 'Repositories, pull requests, and reviews', icon: 'github', background: colors.lilac },
-  { name: 'GitHub Copilot', description: 'Official usage, where available', icon: 'copilot', background: colors.sky },
-  { name: 'Reddit', description: 'Subreddit posts, subject to API access', icon: 'reddit', background: colors.peach },
+  { name: 'Vercel', description: 'Production deployments', icon: 'vercel' },
+  { name: 'GitHub', description: 'Repositories, pull requests, and reviews', icon: 'github' },
+  { name: 'GitHub Copilot', description: 'Official usage, where available', icon: 'copilot' },
+  { name: 'Reddit', description: 'Subreddit posts, subject to API access', icon: 'reddit' },
 ] satisfies {
   name: string;
   description: string;
   icon: ComponentProps<typeof ChubbyIcon>['name'];
-  background: string;
 }[];
 
 export default function App() {
@@ -29,6 +28,26 @@ export default function App() {
   const previewSize = Math.min(172, Math.max(110, width - 88));
   const [pinning, setPinning] = useState(false);
   const [message, setMessage] = useState('');
+  const [reduceMotion, setReduceMotion] = useState(true);
+  const [pressScale] = useState(() => new Animated.Value(1));
+
+  useEffect(() => {
+    let active = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (active) setReduceMotion(enabled);
+    });
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => { active = false; subscription.remove(); };
+  }, []);
+
+  function animatePress(pressed: boolean) {
+    Animated.timing(pressScale, {
+      toValue: pressed && !reduceMotion ? 0.96 : 1,
+      duration: reduceMotion ? 0 : 150,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }
 
   async function addSample() {
     setPinning(true);
@@ -59,7 +78,7 @@ export default function App() {
           <ScrollView contentContainerStyle={styles.content}>
             <View style={styles.topBar}>
               <View style={styles.wordmark}>
-                <View style={styles.leafTile}><ChubbyIcon name="leaf" size={32} /></View>
+                <ChubbyIcon name="leaf" size={36} />
                 <Text accessibilityRole="header" style={styles.brand}>moss</Text>
               </View>
               <View style={styles.localBadge}>
@@ -88,28 +107,31 @@ export default function App() {
                 <Text style={styles.sizeName}>Small</Text>
                 <Text style={styles.sizeDetail}>About 2 × 2 cells</Text>
               </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ disabled: pinning, busy: pinning }}
-                disabled={pinning}
-                onPress={addSample}
-                android_ripple={{ color: '#335640' }}
-                style={({ pressed }) => [styles.button, (pressed || pinning) && styles.buttonPressed]}
-              >
-                {pinning ? <ActivityIndicator color={colors.lime} /> : <ChubbyIcon name="plus" size={22} color={colors.lime} />}
-                <Text style={styles.buttonText}>{pinning ? 'Opening launcher…' : 'Add sample widget'}</Text>
-              </Pressable>
+              <Animated.View style={{ transform: [{ scale: pressScale }] }}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: pinning, busy: pinning }}
+                  disabled={pinning}
+                  onPress={addSample}
+                  onPressIn={() => animatePress(true)}
+                  onPressOut={() => animatePress(false)}
+                  android_ripple={{ color: '#335640' }}
+                  style={({ pressed }) => [styles.button, (pressed || pinning) && styles.buttonPressed]}
+                >
+                  {pinning ? <ActivityIndicator color={colors.lime} /> : <ChubbyIcon name="plus" size={22} color={colors.lime} />}
+                  <Text style={styles.buttonText}>{pinning ? 'Opening launcher…' : 'Add sample widget'}</Text>
+                </Pressable>
+              </Animated.View>
               {message ? <Text accessibilityLiveRegion="polite" style={styles.feedback}>{message}</Text> : null}
             </View>
 
             <View style={styles.servicesHeading}>
               <Text accessibilityRole="header" style={styles.heading}>Services</Text>
-              <Text style={styles.sectionNote}>Growing next</Text>
             </View>
             {plannedServices.map((service) => (
               <View key={service.name} style={styles.service}>
-                <View style={[styles.serviceIcon, { backgroundColor: service.background }]}>
-                  <ChubbyIcon name={service.icon} size={30} />
+                <View style={styles.serviceIcon}>
+                  <ChubbyIcon name={service.icon} size={36} />
                 </View>
                 <View style={styles.serviceContent}>
                   <Text style={styles.serviceTitle}>{service.name}</Text>
@@ -135,7 +157,6 @@ const styles = StyleSheet.create({
   content: { padding: 24, paddingTop: 16, paddingBottom: 40, maxWidth: 580, width: '100%', alignSelf: 'center' },
   topBar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   wordmark: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  leafTile: { width: 44, height: 44, borderRadius: 17, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   brand: { color: colors.forest, fontFamily: fonts.display, fontSize: 32, letterSpacing: -1 },
   localBadge: { backgroundColor: colors.surface, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 24, flexDirection: 'row', gap: 6, alignItems: 'center' },
   localText: { color: colors.forest, fontFamily: fonts.title, fontSize: 12 },
@@ -157,9 +178,8 @@ const styles = StyleSheet.create({
   feedback: { color: colors.ink, fontFamily: fonts.body, fontSize: 14, lineHeight: 22, marginTop: 16 },
   servicesHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginTop: 32, marginBottom: 8 },
   heading: { color: colors.ink, fontFamily: fonts.display, fontSize: 26 },
-  sectionNote: { color: colors.muted, fontFamily: fonts.body, fontSize: 12 },
   service: { flexDirection: 'row', alignItems: 'flex-start', gap: 16, paddingVertical: 16 },
-  serviceIcon: { width: 56, height: 56, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  serviceIcon: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
   serviceContent: { flex: 1, gap: 3 },
   serviceTitle: { color: colors.ink, fontFamily: fonts.title, fontSize: 18 },
   serviceDescription: { color: colors.muted, fontFamily: fonts.body, fontSize: 13, lineHeight: 19 },

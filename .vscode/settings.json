@@ -1,0 +1,13 @@
+{
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/.scratch": true,
+    "android": true,
+    "dist": true
+  },
+  "search.exclude": {
+    "**/.scratch": true,
+    "**/android": true,
+    "**/dist": true
+  }
+}

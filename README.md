@@ -1,6 +1,6 @@
 # Moss
 
-Personal Android home-screen widgets built with React Native and Expo. The [v1 specification](docs/moss-v1-spec.md) defines the release; [local tickets](.scratch/moss-v1/issues/) track implementation.
+Personal Android home-screen widgets built with React Native and Expo. The [v1 specification](docs/moss-v1-spec.md) defines the release; [local tickets](docs/issues/) track implementation.
 
 ## Current slice
 
@@ -38,6 +38,10 @@ With the Android SDK and a full compatible JDK configured, run `bun run build:ap
 This preview uses the generated project's Android debug signing identity for personal sideloading. Git commit signatures are separate. Store distribution requires a dedicated release-signing setup.
 
 On Windows, the build script keeps native intermediates in a short, checkout-specific directory under the user's `.cache/moss-native/` and limits object-path lengths for Ninja. The source checkout stays in place.
+
+## Design and workspace
+
+Run `bun run preview:design` for the phone design preview at `http://127.0.0.1:4179/`. The [UI stages](docs/ui-stages.md) describe the path from sample to service-ready screens. Preview service screens are concepts with unavailable connection actions. The [workspace map](docs/workspace.md) separates source, tickets, designs, and ignored local tooling.
 
 ## Validation limits
 

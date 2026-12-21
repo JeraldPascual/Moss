@@ -1,0 +1,311 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moss design stages</title><style>body{margin:0;background:#e6e9df;color-scheme:light}</style></head><body><style>
+@font-face{font-family:MossNunito;src:url(/fonts/nunito-600.ttf) format('truetype');font-weight:600;font-display:swap}
+@font-face{font-family:MossNunito;src:url(/fonts/nunito-800.ttf) format('truetype');font-weight:800;font-display:swap}
+@font-face{font-family:MossNunito;src:url(/fonts/nunito-900.ttf) format('truetype');font-weight:900;font-display:swap}
+#moss-phone-preview{--moss-forest:#173e2c;--moss-lime:#d0ef7a;--moss-paper:#f5f3ea;--moss-muted:#546a5c;--moss-surface:#e8eedc;font-family:MossNunito,system-ui,sans-serif;font-weight:600;box-sizing:border-box;width:100%;padding:16px 8px 24px}
+#moss-phone-preview *{box-sizing:border-box}
+#moss-phone-preview .preview-toolbar{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;color:light-dark(#183c2d,#e8eedc);font:600 13px MossNunito, sans-serif}
+#moss-phone-preview .preview-toolbar label{display:flex;align-items:center;gap:8px}
+#moss-phone-preview .preview-toolbar select{font:inherit;border-radius:12px;padding:8px 10px;border:1px solid #a9b5a5;background:#f5f3ea;color:#173e2c;min-height:44px}
+#moss-phone-preview .phone{position:relative;margin:auto;width:390px;max-width:100%;border:9px solid #193a2b;border-radius:46px;background:var(--moss-paper);color:var(--moss-forest);overflow:hidden;box-shadow:0 20px 50px #173e2c22}
+#moss-phone-preview .status{height:36px;display:flex;justify-content:space-between;align-items:center;padding:5px 24px 0;font-size:12px;font-weight:800}
+#moss-phone-preview .status svg{width:48px;height:15px}
+#moss-phone-preview .screen{height:760px;overflow:auto;scrollbar-width:thin;scrollbar-color:#c8d1c2 transparent;overscroll-behavior:contain;--text-scale:1}
+#moss-phone-preview .app-content{padding:12px 24px 32px}
+#moss-phone-preview .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#moss-phone-preview .wordmark{display:flex;align-items:center;gap:8px;font-size:calc(32px * var(--text-scale));font-weight:900;letter-spacing:-1px}
+#moss-phone-preview .leaf-tile{width:44px;height:44px;flex:none;display:grid;place-items:center;background:transparent}
+#moss-phone-preview svg.glyph{width:32px;height:32px;flex:none}
+#moss-phone-preview .local{display:flex;align-items:center;gap:6px;border-radius:24px;background:var(--moss-surface);padding:8px 12px;font-size:calc(12px * var(--text-scale));font-weight:800}
+#moss-phone-preview .local svg{width:16px;height:16px}
+#moss-phone-preview h1{font-size:calc(40px * var(--text-scale));line-height:1.1;font-weight:900;letter-spacing:-1px;margin:28px 0 10px;overflow-wrap:anywhere}
+#moss-phone-preview .intro{font-size:calc(16px * var(--text-scale));line-height:1.5;color:var(--moss-muted);margin:0}
+#moss-phone-preview .sample{background:var(--moss-surface);border-radius:32px;padding:20px;margin-top:26px}
+#moss-phone-preview .sample-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#moss-phone-preview h2{font-size:calc(20px * var(--text-scale));line-height:1.25;font-weight:800;margin:0}
+#moss-phone-preview .example{border-radius:12px;padding:5px 9px;background:var(--moss-paper);font-size:calc(11px * var(--text-scale));font-weight:800;color:var(--moss-muted)}
+#moss-phone-preview .description{font-size:calc(14px * var(--text-scale));line-height:1.5;color:var(--moss-muted);margin:0}
+#moss-phone-preview .widget{width:172px;height:172px;background:var(--moss-forest);border-radius:28px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:var(--moss-paper);margin:24px auto 16px}
+#moss-phone-preview .widget-label{font-size:12px;color:#c7d6c7}
+#moss-phone-preview .widget-state{font-weight:800;font-size:26px;line-height:1.2;color:var(--moss-lime)}
+#moss-phone-preview .widget-detail{font-size:13px;margin-top:4px}
+#moss-phone-preview .widget-example{font-size:11px;color:#c7d6c7}
+#moss-phone-preview .size{text-align:center;margin-bottom:20px;font-size:calc(14px * var(--text-scale));font-weight:800}
+#moss-phone-preview .size span{display:block;color:var(--moss-muted);font-size:calc(12px * var(--text-scale));font-weight:600;margin-top:2px}
+#moss-phone-preview .add{width:100%;min-height:56px;padding:14px 16px;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:28px;background:var(--moss-forest);color:var(--moss-lime);font:800 calc(16px * var(--text-scale))/1.3 MossNunito,sans-serif}
+#moss-phone-preview .add svg{width:22px;height:22px;flex:none}
+#moss-phone-preview .add{transition:transform 150ms cubic-bezier(.2,0,0,1),opacity 150ms ease-out;cursor:pointer}.add:not(:disabled):active{transform:scale(.96);opacity:.85}
+#moss-phone-preview .feedback{color:var(--moss-forest);font-size:14px;line-height:1.5;margin:16px 0 0}
+#moss-phone-preview .services-heading{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin:32px 0 8px}
+#moss-phone-preview .services-heading h2{font-size:calc(26px * var(--text-scale));font-weight:900}
+#moss-phone-preview .services-heading span{font-size:calc(12px * var(--text-scale));color:var(--moss-muted)}
+#moss-phone-preview .service{display:flex;align-items:flex-start;gap:16px;padding:16px 0}
+#moss-phone-preview .service-icon{width:40px;height:44px;display:grid;place-items:center;flex:none}
+#moss-phone-preview .service-copy{min-width:0}
+#moss-phone-preview .service h3{font-size:calc(18px * var(--text-scale));line-height:1.3;font-weight:800;margin:0 0 3px}
+#moss-phone-preview .service p{font-size:calc(13px * var(--text-scale));line-height:1.46;color:var(--moss-muted);margin:0}
+#moss-phone-preview .service small{display:block;font-size:calc(11px * var(--text-scale));font-weight:800;margin-top:5px}
+#moss-phone-preview .footer{display:flex;align-items:center;gap:10px;border-top:1px solid #c8d1c2;padding-top:24px;margin-top:24px;font-size:calc(12px * var(--text-scale));line-height:1.5;color:var(--moss-muted)}
+#moss-phone-preview .footer svg{width:24px;height:24px;flex:none}
+#moss-phone-preview .footer p{margin:0}
+#moss-phone-preview .gesture{height:22px;display:grid;place-items:center}
+#moss-phone-preview .gesture:after{content:'';height:4px;width:105px;background:#183c2d;border-radius:5px}
+#moss-phone-preview .preview-note{font-size:12px;text-align:center;color:light-dark(#546a5c,#c7d6c7);margin:14px 0 0}
+#moss-phone-preview .home-view{display:none;min-height:760px;padding:58px 28px;background:#dbe5ce}
+#moss-phone-preview .home-time{font-size:52px;letter-spacing:-2px;font-weight:600;margin-bottom:4px}
+#moss-phone-preview .home-date{font-size:14px;color:var(--moss-muted);margin-bottom:60px}
+#moss-phone-preview .home-view .widget{margin:0;width:164px;height:164px}
+#moss-phone-preview .widget-app-name{text-align:center;font-size:12px;margin-top:10px;width:164px}
+#moss-phone-preview .compact .widget-label{font-size:calc(12px * var(--text-scale))}
+#moss-phone-preview .compact .widget-state{font-size:calc(18px * var(--text-scale))}
+#moss-phone-preview .compact .widget-detail,#moss-phone-preview .compact .widget-example{display:none}
+#moss-phone-preview .concepts{display:none;padding:20px 24px 36px}
+#moss-phone-preview .concepts>h2{font-size:30px;font-weight:900;line-height:1.15;margin:10px 0}
+#moss-phone-preview .concept-intro{font-size:14px;line-height:1.5;color:var(--moss-muted);margin:0 0 24px}
+#moss-phone-preview .concept-size{font-size:12px;font-weight:800;color:var(--moss-muted);margin:24px 0 10px}
+#moss-phone-preview .service-widget{position:relative;isolation:isolate;overflow:hidden;background:var(--moss-forest);color:var(--moss-paper);border-radius:28px;padding:20px;min-height:166px}
+#moss-phone-preview .service-widget.small{width:166px;height:166px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+#moss-phone-preview .service-widget .silhouette{position:absolute;z-index:-1;width:230px;height:230px;right:-30px;top:-4px;opacity:.11;transform:rotate(-8deg)}
+#moss-phone-preview .service-widget.small .silhouette{width:175px;height:175px;right:-43px;top:16px}
+#moss-phone-preview .service-widget .provider{font-size:11px;line-height:1.4;font-weight:800;letter-spacing:.2px;color:#c7d6c7}
+#moss-phone-preview .project-name{font-size:18px;line-height:1.2;font-weight:900;margin:5px 0 8px;overflow-wrap:anywhere}
+#moss-phone-preview .deployment-state{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:900;color:var(--moss-lime)}
+#moss-phone-preview .state-dot{width:7px;height:7px;border-radius:50%;background:var(--moss-lime);flex:none}
+#moss-phone-preview .example-caption{font-size:10px;color:#c7d6c7;margin-top:10px}
+#moss-phone-preview .deployment-context{font-size:11px;color:#c7d6c7;margin-top:5px;line-height:1.4}
+#moss-phone-preview .deployment-history{display:flex;gap:12px;margin-top:17px;flex-wrap:wrap;font-size:11px;color:#c7d6c7}
+#moss-phone-preview .deployment-history span{display:flex;align-items:center;gap:5px}
+#moss-phone-preview .deployment-history .error-dot{background:#ffb9a0}
+#moss-phone-preview .github-concept{background:#e3dbf4;color:var(--moss-forest)}
+#moss-phone-preview .github-concept .provider,#moss-phone-preview .github-concept .example-caption{color:#4e5267}
+#moss-phone-preview .review-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;padding-top:8px}
+#moss-phone-preview .review-row span:last-child{font-size:10px;font-weight:800}
+#moss-phone-preview .concept-note{font-size:11px;color:var(--moss-muted);line-height:1.5;margin:12px 0 0}
+#moss-phone-preview .concepts>h2{font-size:calc(30px * var(--text-scale))}
+#moss-phone-preview .concept-intro{font-size:calc(14px * var(--text-scale))}
+#moss-phone-preview .concept-size{font-size:calc(12px * var(--text-scale))}
+#moss-phone-preview .service-widget .provider{font-size:calc(11px * var(--text-scale))}
+#moss-phone-preview .project-name{font-size:calc(18px * var(--text-scale))}
+#moss-phone-preview .deployment-state{font-size:calc(19px * var(--text-scale))}
+#moss-phone-preview .example-caption{font-size:calc(10px * var(--text-scale))}
+#moss-phone-preview .deployment-context,#moss-phone-preview .deployment-history{font-size:calc(11px * var(--text-scale))}
+#moss-phone-preview .review-row{font-size:calc(12px * var(--text-scale))}
+#moss-phone-preview .review-row span:last-child{font-size:calc(10px * var(--text-scale))}
+#moss-phone-preview .compact .service-widget.small .provider{display:none}
+#moss-phone-preview .compact .service-widget.small .project-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(16px * var(--text-scale))}
+#moss-phone-preview .compact .service-widget.small .deployment-state{font-size:calc(18px * var(--text-scale))}
+#moss-phone-preview .concepts{overflow-wrap:anywhere;min-width:0}
+#moss-phone-preview .service-widget.small>div{min-width:0;max-width:100%}
+#moss-phone-preview .compact .service-widget.small .example-caption{margin-top:0;font-size:calc(9px * var(--text-scale));line-height:1.2}
+#moss-phone-preview .review-row span:first-child{min-width:0;flex:1;overflow-wrap:anywhere}
+#moss-phone-preview .review-row span:last-child{flex-shrink:0}
+@media(max-width:420px){#moss-phone-preview{padding:8px 0 16px}#moss-phone-preview .phone{border-width:6px;border-radius:36px}#moss-phone-preview .app-content{padding-left:20px;padding-right:20px}#moss-phone-preview .screen{height:710px}}
+
+#moss-phone-preview .flow-concept{display:none;padding:20px 24px 32px}
+#moss-phone-preview .flow-concept h2{font-size:calc(28px * var(--text-scale));margin:18px 0 8px}
+#moss-phone-preview .flow-concept p{color:var(--moss-muted);line-height:1.5;font-size:calc(14px * var(--text-scale))}
+#moss-phone-preview .flow-concept .service-widget{margin:20px 0}
+#moss-phone-preview .field{display:block;margin:24px 0;font-size:calc(14px * var(--text-scale))}
+#moss-phone-preview .field span{display:block;margin-top:8px;padding:14px 0;border-bottom:1px solid #a9b5a5;color:var(--moss-muted)}
+#moss-phone-preview .flow-concept button{font:800 14px MossNunito;min-height:48px;padding:12px 16px;border:0;border-radius:24px;background:var(--moss-surface);color:var(--moss-forest)}
+#moss-phone-preview .flow-concept button:disabled{opacity:.65}
+#moss-phone-preview .sizes{display:flex;gap:8px;margin:20px 0}
+#moss-phone-preview .sizes button[aria-pressed=true]{background:var(--moss-forest);color:var(--moss-lime)}
+#moss-phone-preview button:focus-visible,#moss-phone-preview select:focus-visible{outline:3px solid #409b57;outline-offset:3px}
+#moss-phone-preview .identity-masks{display:flex;flex-wrap:wrap;gap:16px;margin:28px 0}
+#moss-phone-preview .identity-masks img{width:96px;height:96px}
+#moss-phone-preview .identity-masks img:nth-child(2){border-radius:50%}
+#moss-phone-preview .identity-masks img:nth-child(3){border-radius:28%}
+#moss-phone-preview .preview-note a{color:#173e2c}
+@media(prefers-reduced-motion:reduce){#moss-phone-preview .add{transition:opacity 150ms ease-out}#moss-phone-preview .add:not(:disabled):active{transform:none}}
+</style>
+<div id="moss-phone-preview">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="moss-preview-leaf" viewBox="0 0 32 32"><path d="M27 4C12 2 4 9 6 19c1 7 9 9 15 4 6-5 6-12 6-19Z" fill="#85c963"/><path d="M27 4c-2 8-6 14-14 17 7 4 15-2 14-17Z" fill="#409b57"/><path d="M5 28 21 12" stroke="#173e2c" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="moss-preview-shield" viewBox="0 0 32 32"><path d="M16 3 27 7v9c0 7-7 11-11 13C12 27 5 23 5 16V7Z" fill="#173e2c"/><path d="m11 16 4 4 7-8" fill="none" stroke="#d0ef7a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="moss-preview-vercel" viewBox="0 0 32 32"><path d="m16 5 13 22H3Z" fill="#173e2c" stroke="#173e2c" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="moss-preview-github" viewBox="0 0 32 32"><path d="M7 12 6 5l8 4h4l8-4-1 7c3 3 3 9-1 12-4 3-12 3-16 0-4-3-4-9-1-12Z" fill="#173e2c"/><rect x="9" y="15" width="14" height="8" rx="4" fill="#f5f3ea"/><path d="M12 18v2m8-2v2M12 26v3m8-3v3" stroke="#173e2c" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="moss-preview-copilot" viewBox="0 0 32 32"><rect x="3" y="9" width="26" height="19" rx="8" fill="#173e2c"/><path d="M16 5v4" stroke="#173e2c" stroke-width="4" stroke-linecap="round"/><rect x="6" y="12" width="9" height="8" rx="3" fill="#b9e5f0"/><rect x="17" y="12" width="9" height="8" rx="3" fill="#b9e5f0"/><path d="M13 24h6" stroke="#b9e5f0" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="moss-preview-reddit" viewBox="0 0 32 32"><path d="m18 12 3-7 6 2" fill="none" stroke="#173e2c" stroke-width="2.5" stroke-linecap="round"/><circle cx="27" cy="7" r="3" fill="#173e2c"/><circle cx="5" cy="17" r="4" fill="#173e2c"/><circle cx="27" cy="17" r="4" fill="#173e2c"/><path d="M3 21c0-7 6-11 13-11s13 4 13 11c0 5-6 8-13 8S3 26 3 21Z" fill="#173e2c"/><circle cx="11" cy="19" r="2" fill="#ffd9bc"/><circle cx="21" cy="19" r="2" fill="#ffd9bc"/><path d="M11 24q5 3 10 0" fill="none" stroke="#ffd9bc" stroke-width="2" stroke-linecap="round"/></symbol>
+  </defs></svg>
+  <div class="preview-toolbar">
+    <label>View <select id="moss-preview-view"><option value="catalog">Moss catalog</option><option value="services">Service icons</option><option value="concepts">Service widget concepts</option><option value="detail">Service detail concept</option><option value="configure">Configuration concept</option><option value="connections">Connections concept</option><option value="identity">App icon</option><option value="home">Home-screen widget</option></select></label>
+    <label>Text size <select id="moss-preview-scale"><option value="1">Default</option><option value="1.3">Large (130%)</option><option value="2">Largest (200%)</option></select></label>
+  </div>
+  <div class="phone" aria-label="Moss Android phone design preview">
+    <div class="status"><span>9:41</span><svg viewBox="0 0 48 15" aria-hidden="true"><path d="M2 12h3V9H2Zm5 0h3V6H7Zm5 0h3V3h-3Z" fill="#173e2c"/><rect x="22" y="3" width="20" height="10" rx="3" fill="none" stroke="#173e2c" stroke-width="1.5"/><rect x="24" y="5" width="15" height="6" rx="1.5" fill="#173e2c"/><path d="M44 6v4" stroke="#173e2c" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="screen">
+      <main class="app-content">
+        <header class="topbar"><div class="wordmark"><span class="leaf-tile"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-leaf"/></svg></span><span>moss</span></div><span class="local"><svg aria-hidden="true"><use href="#moss-preview-shield"/></svg>Local only</span></header>
+        <h1>Home-screen<br>widgets.</h1><p class="intro">A little closer to what matters.</p>
+        <section class="sample" aria-label="Sample widget">
+          <div class="sample-heading"><h2>Start with a sample</h2><span class="example">Example data</span></div>
+          <p class="description">A small widget to try placement and resizing. No connection needed.</p>
+          <div class="widget"><span class="widget-label">Moss sample</span><div><div class="widget-state">Ready</div><div class="widget-detail">Example deployment</div></div><span class="widget-example">Example data</span></div>
+          <div class="size">Small<span>About 2 × 2 cells</span></div>
+          <button class="add cursor-interaction" id="moss-preview-add" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7v18M7 16h18" stroke="#d0ef7a" stroke-width="5" stroke-linecap="round"/></svg>Add sample widget</button>
+          <p class="feedback" id="moss-preview-feedback" aria-live="polite" hidden></p>
+        </section>
+        <div class="services-heading"><h2>Services</h2></div>
+        <div class="service"><div class="service-icon"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-vercel"/></svg></div><div class="service-copy"><h3>Vercel</h3><p>Production deployments</p><small>Coming soon</small></div></div>
+        <div class="service"><div class="service-icon"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-github"/></svg></div><div class="service-copy"><h3>GitHub</h3><p>Repositories, pull requests, and reviews</p><small>Coming soon</small></div></div>
+        <div class="service"><div class="service-icon"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-copilot"/></svg></div><div class="service-copy"><h3>GitHub Copilot</h3><p>Official usage, where available</p><small>Coming soon</small></div></div>
+        <div class="service"><div class="service-icon"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-reddit"/></svg></div><div class="service-copy"><h3>Reddit</h3><p>Subreddit posts, subject to API access</p><small>Coming soon</small></div></div>
+        <footer class="footer"><svg aria-hidden="true"><use href="#moss-preview-leaf"/></svg><p>Moss keeps configuration and service data on this device.</p></footer>
+      </main>
+      <section class="concepts" aria-label="Service widget concepts with example data">
+        <h2>A little more<br>recognizable.</h2>
+        <p class="concept-intro">Service silhouettes, soft corners, and the information that matters. Illustrative concepts with example data.</p>
+        <p class="concept-size">Small Vercel widget (about 2 × 2)</p>
+        <div class="service-widget small">
+          <svg class="silhouette" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 5 13 22H3Z" fill="#d0ef7a" stroke="#d0ef7a" stroke-width="2" stroke-linejoin="round"/></svg>
+          <div class="provider">Vercel production</div><div><div class="project-name">LaunchpadPH</div><div class="deployment-state"><span class="state-dot"></span>Ready</div></div><div class="example-caption">Example data</div>
+        </div>
+        <p class="concept-size">Medium Vercel widget (about 4 × 2)</p>
+        <div class="service-widget">
+          <svg class="silhouette" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 5 13 22H3Z" fill="#d0ef7a" stroke="#d0ef7a" stroke-width="2" stroke-linejoin="round"/></svg>
+          <div class="provider">Vercel production</div><div class="project-name">LaunchpadPH</div><div class="deployment-state"><span class="state-dot"></span>Ready</div><div class="deployment-context">Latest production deployment</div><div class="deployment-history"><span><i class="state-dot"></i>Ready</span><span><i class="state-dot"></i>Ready</span><span><i class="state-dot error-dot"></i>Error</span></div><div class="example-caption">Example deployment history</div>
+        </div>
+        <p class="concept-size">Medium GitHub widget (about 4 × 2)</p>
+        <div class="service-widget github-concept">
+          <svg class="silhouette" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 12 6 5l8 4h4l8-4-1 7c3 3 3 9-1 12-4 3-12 3-16 0-4-3-4-9-1-12Z" fill="#173e2c"/></svg>
+          <div class="provider">GitHub review queue concept</div><div class="project-name">Pending reviews</div><div class="review-row"><span>LaunchpadPH</span><span>2 reviews</span></div><div class="review-row"><span>2Agenda</span><span>1 review</span></div><div class="example-caption">Example review queue</div>
+        </div>
+        <p class="concept-note">Planned integrations. These previews do not represent live account data or working GitHub widgets.</p>
+      </section>
+      <section class="flow-concept" data-view="detail"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-vercel"/></svg><h2>Vercel</h2><p>Deployment status and recent production history.</p><div class="sizes" aria-label="Preview size"><button type="button" data-size="small" aria-pressed="true">Small</button><button type="button" data-size="medium" aria-pressed="false">Medium</button></div><div class="service-widget small" id="detail-widget"><div class="provider">Vercel production</div><div><div class="project-name">LaunchpadPH</div><div class="deployment-state">Ready</div></div><div class="example-caption">Example data</div></div><p>Requires a Vercel connection and a selected project. Tapping a deployment opens its Vercel dashboard.</p><p>Background refresh depends on Android scheduling and provider limits.</p><button type="button" disabled>Connection coming soon</button></section><section class="flow-concept" data-view="configure"><h2>Configure widget</h2><p>Layout concept. Controls become available with the Vercel integration.</p><div class="field">Service<span>Vercel deployment status</span></div><div class="field">Account<span>No connection</span></div><div class="field">Project<span>Connect Vercel to select a project</span></div><div class="field">Environment<span>Production</span></div><p>Each placed widget keeps its own project and settings.</p><button type="button" disabled>Add widget</button></section><section class="flow-concept" data-view="connections"><h2>Connections</h2><p>Service credentials stay in secure storage on this device.</p><div class="service"><div class="service-icon"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-vercel"/></svg></div><div class="service-copy"><h3>Vercel</h3><p>No account connected</p><small>Coming soon</small></div></div><p>The connection flow is planned for ticket 02. Token entry, validation, and disconnect states will be reviewed there.</p><button type="button" disabled>Connect Vercel</button></section><section class="flow-concept" data-view="identity"><h2>The Moss leaf</h2><p>Enlarged, two-tone artwork. Launcher mask previews:</p><div class="identity-masks"><img src="/moss-icon.svg" alt="Square Moss app icon"><img src="/moss-icon.svg" alt="Circular Moss app icon"><img src="/moss-icon.svg" alt="Rounded Moss app icon"></div><p>Icon assets are prepared for the next requested build. The installed APK is unchanged.</p></section><section class="home-view" aria-label="Home-screen widget example"><div class="home-time">9:41</div><div class="home-date">Monday, December 21</div><div class="widget"><span class="widget-label">Moss sample</span><div><div class="widget-state">Ready</div><div class="widget-detail">Example deployment</div></div><span class="widget-example">Example data</span></div><div class="widget-app-name">Moss sample</div></section>
+    </div>
+    <div class="gesture" aria-hidden="true"></div>
+  </div>
+  <p class="preview-note">Design concepts. Service controls are unavailable. <a href="/font-license">Font license</a>.</p>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById('moss-phone-preview');
+  root.querySelectorAll('[data-size]').forEach(button=>button.addEventListener('click',()=>{
+    root.querySelectorAll('[data-size]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+    root.querySelector('#detail-widget').classList.toggle('small',button.dataset.size==='small');
+  }));
+  const screen=root.querySelector('.screen');
+  const catalog=root.querySelector('.app-content');
+  const home=root.querySelector('.home-view');
+  const concepts=root.querySelector('.concepts');
+  root.querySelector('#moss-preview-view').addEventListener('change',event=>{
+    root.querySelectorAll('.flow-concept').forEach(view=>view.style.display=view.dataset.view===event.target.value?'block':'none');
+    const showFlow=['detail','configure','connections','identity'].includes(event.target.value);
+    const showHome=event.target.value==='home';
+    const showConcepts=event.target.value==='concepts';
+    catalog.style.display=showHome||showConcepts||showFlow?'none':'block';home.style.display=showHome?'block':'none';concepts.style.display=showConcepts?'block':'none';screen.scrollTop=0;
+    if(event.target.value==='services'){screen.scrollTop+=root.querySelector('.services-heading').getBoundingClientRect().top-screen.getBoundingClientRect().top-20;}
+  });
+  root.querySelector('#moss-preview-scale').addEventListener('change',event=>{
+    const scale=Number(event.target.value);screen.style.setProperty('--text-scale',scale);screen.classList.toggle('compact',scale>1);
+    root.querySelectorAll('.widget-label').forEach(label=>label.textContent=scale>1?'Sample':'Moss sample');
+  });
+  root.querySelector('#moss-preview-add').addEventListener('click',()=>{
+    const feedback=root.querySelector('#moss-preview-feedback');feedback.hidden=false;feedback.textContent='On Android, this opens the launcher’s widget placement prompt. This preview does not place a widget.';
+  });
+  const initialView=new URLSearchParams(location.search).get('view')||'catalog';
+  if(['catalog','services','concepts','home','detail','configure','connections','identity'].includes(initialView)){
+    const picker=root.querySelector('#moss-preview-view');picker.value=initialView;picker.dispatchEvent(new Event('change'));
+  }
+})();
+</script>
+
+<!-- Bundled Nunito font license
+Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+</body></html>
