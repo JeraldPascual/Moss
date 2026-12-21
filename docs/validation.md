@@ -41,3 +41,11 @@ The owner confirmed sample placement and resizing at small, medium, and large on
 The follow-up UI source removes logo tiles, adds reduced-motion-aware press feedback, and configures enlarged leaf launcher assets. The browser preview covers catalog, service detail, configuration, connections, widget concepts, and icon masks. Seven views showed no horizontal overflow at default and 200% text on a 390 px browser viewport. These are browser layout checks, not native acceptance of the new source. No new APK was built, as requested.
 
 Review [the UI stages](ui-stages.md) before requesting the next build. Finish ticket 01's physical acceptance and UI feedback before treating its dependent tickets as unblocked.
+
+## Wallet catalog and setup review
+
+The owner approved the rounded enlarged-leaf logo. The browser now combines service detail, connection, and instance configuration on one setup page, using realistic sample projects and simulated account access. The catalog has full-size overlapping cards; selection moves a card to the front without expanding it. Service previews contain setup actions, with future integrations unavailable.
+
+Source typecheck, lint, and seven widget checks passed. Browser checks confirmed constant 230 px card heights during selection, scope selection, a cross-project deployment feed, disconnect disabling placement, and small-widget text staying within bounds across six states at 200% text size. Visible demo text contains no em dashes. These checks do not establish native rendering of the revised design. No APK was rebuilt.
+
+Vercel's official access-token documentation confirms deployment listing within the selected token/team scope. Actual provider integration and pagination remain ticket 02 work. All projects is now the default design scope, with a per-instance project filter; it is not an aggregate-health metric.

@@ -13,6 +13,7 @@ Bun.serve({
   fetch(request) {
     const path = new URL(request.url).pathname;
     if (path === '/' || path === '/preview.html') return new Response(Bun.file(join(root, 'design/preview.html')));
+    if (path === '/preview.js') return new Response(Bun.file(join(root, 'design/preview.js')));
     if (path === '/moss-icon.svg') return new Response(Bun.file(join(root, 'assets/branding/moss-icon.svg')));
     if (path === '/moss-foreground.svg') return new Response(Bun.file(join(root, 'assets/branding/moss-foreground.svg')));
     if (path === '/font-license') return new Response(Bun.file(join(root, 'node_modules/@expo-google-fonts/nunito/LICENSE_FONT')));

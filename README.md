@@ -41,7 +41,7 @@ On Windows, the build script keeps native intermediates in a short, checkout-spe
 
 ## Design and workspace
 
-Run `bun run preview:design` for the phone design preview at `http://127.0.0.1:4179/`. The [UI stages](docs/ui-stages.md) describe the path from sample to service-ready screens. Preview service screens are concepts with unavailable connection actions. The [workspace map](docs/workspace.md) separates source, tickets, designs, and ignored local tooling.
+Run `bun run preview:design` for the phone design preview at `http://127.0.0.1:4179/`. The [UI stages](docs/ui-stages.md) describe the combined service setup flow. Demo controls switch realistic project, deployment, and connection scenarios in memory; they do not connect services or place Android widgets. The [workspace map](docs/workspace.md) separates source, tickets, designs, and ignored local tooling.
 
 ## Validation limits
 

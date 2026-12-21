@@ -48,7 +48,7 @@ Each widget type must specify data requirements, supported sizes, authentication
 - React Native + Expo is the implementation direction, preserving the user's familiar web ecosystem. Use an installed Moss development build with native Android widget support. Test on the user's physical phone, viewed and controlled through scrcpy.
 - Personal use is the initial audience.
 - Manually entered Vercel access tokens are acceptable, with secure on-device storage and credential removal on disconnect.
-- Each initial Vercel widget monitors one project's production deployments. Small shows the latest production deployment; medium adds recent deployment history. Preview deployments are deferred.
+- Each initial Vercel widget defaults to production deployments across all accessible projects in its selected account/team scope, with an optional specific-project filter. Small shows the latest deployment and its project; medium adds a cross-project feed or that project's history. A latest deployment's state is not an aggregate health claim. Preview deployments remain deferred.
 - Credentials, configuration, and cached data stay on-device; there is no Moss backend or Moss account.
 - Deployment taps open the Vercel dashboard in the browser; a separate configuration action opens Moss.
 - Failed refreshes preserve the last successful data, display its update time, and indicate the refresh failure.

@@ -1,6 +1,6 @@
 # Implementation plan
 
-The seven approved tickets live individually under [the local issue directory](issues/). Implement in dependency order and record verification honestly.
+The [audited ticket index](issues/README.md) defines ownership and dependency order. Ticket 06 is folded into 02 and 03, preserving its number for references. Record verification honestly.
 
 ## Shape and ownership
 

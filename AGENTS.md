@@ -22,6 +22,7 @@
 - Write shipped UI, deployment announcements, release notes, and PR descriptions in neutral third person. Name Moss or the affected feature as the subject: "Moss now supports independent Vercel widgets."
 - Keep personal messages to the owner and conversational agent commentary out of published artifacts. Private chat may address the owner directly.
 - Report only observed checks and deployment status; distinguish local validation, CI, and published releases.
+- Avoid em dashes in UI and writing. Separate metadata with layout or ordinary sentences.
 
 ## Product safeguards
 

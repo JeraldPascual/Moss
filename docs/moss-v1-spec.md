@@ -50,7 +50,7 @@ The companion app helps users preview, connect, configure, and add widgets. The 
 - Share cached provider data and in-flight requests for the same authorized connection and resource. Keep account boundaries intact.
 - Credentials, settings, and cached provider data are local. Platform-backed secure credential storage is required. Secrets must stay out of logs, previews, rendered widget content, and source control.
 - Vercel authentication uses a manually entered token. Verify accessible projects and any required personal/team scope through official provider interfaces before implementation.
-- Each initial Vercel widget monitors production deployments for one selected project. Small emphasizes the latest deployment; medium adds recent history. The number of rows and truncation rules remain layout decisions to validate.
+- Each initial Vercel widget defaults to all accessible projects in a selected account/team scope, with an optional project filter. Small shows the latest production deployment and its project. Medium adds a cross-project feed or single-project history. Latest state does not imply every project is healthy. The number of rows and truncation rules remain layout decisions to validate.
 - Small and medium target approximately 2 by 2 and 4 by 2 launcher cells. Actual available dimensions determine layout selection. Resizing preserves resource and connection settings.
 - Deployment taps open the relevant Vercel dashboard in the browser. A separate configuration action opens Moss for that instance.
 - Loading, no deployments, cached/stale data, failed refresh, and authentication errors require distinct presentation. Retain the last successful data and its update time when refresh fails.

@@ -1,14 +1,7 @@
-# 06: Reconfigure, disconnect, and reconnect
+# 06: Folded into connection and instance lifecycle
 
-**What to build:** Manage local connections and individual widgets safely, including loss and restoration of access.
+**Status:** superseded after audit; no standalone implementation branch or blocker.
 
-**Blocked by:** 04: Refresh widgets and preserve offline data.
+Connection/disconnect/reconnect, credential removal, backup policy, and authorization cleanup belong to [02](02-connect-vercel-and-select-project.md). Widget reconfiguration, cancellation, removal, and isolation belong to [03](03-place-independent-small-vercel-widgets.md). Integrated regression belongs to [07](07-verify-personal-use-release.md).
 
-**Status:** ready-for-agent
-
-- [ ] Resolve disconnect/cache cleanup, reconnect identity, backup/restore, and token revocation behavior before implementation.
-- [ ] Reconfigure one widget without changing other instances; cancellation preserves saved settings.
-- [ ] Disconnect removes the local credential and applies the documented policy to affected cache and widgets.
-- [ ] Reconnect restores access through explicit connection/resource selection without leaking another account's cached data.
-- [ ] Removed instances stop receiving instance-specific work; remaining instances keep functioning.
-- [ ] Test disconnect during fetch, authentication failure, reconnect, and instance isolation at observable boundaries.
+The number is retained for existing references. Scope is preserved in its owning tickets rather than repeated here.

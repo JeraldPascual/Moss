@@ -4,13 +4,7 @@ The chubby catalog branch remains the working design baseline. No APK build is r
 
 ## 01: Finish the visual foundation
 
-- [x] Record owner-reported sample placement and resizing at small, medium, and large sizes on the TECNO LI6 through scrcpy.
-- [x] Remove colored tiles behind service logos and the Moss wordmark leaf.
-- [x] Preserve filled, rounded, two-tone utility icons from the reference; avoid decorative grids, redundant badges, and middle-dot labels.
-- [x] Add 150 ms press feedback with a 0.96 scale, interruptible easing, and reduced-motion support.
-- [ ] Approve the enlarged leaf app icon in square, circular, and rounded launcher masks.
-- [ ] Approve the catalog, service detail, configuration, and connection concepts in the browser preview.
-- [ ] Request the next APK after visual approval, then verify the actual app and launcher.
+Approval criteria live in [ticket 01](issues/01-run-moss-and-place-sample-widget.md), rather than a second checklist here. The owner approved the third, rounded enlarged-leaf logo. Sample resizing passed; catalog/setup approval and the next requested native check remain pending.
 
 These related design changes remain on the existing `feat/chubby-widget-catalog` branch by owner request. Subsequent independently reviewable checklist work uses issue-prefixed branches, such as `01/fix-large-text` and `01/add-app-icon`.
 
@@ -18,16 +12,20 @@ These related design changes remain on the existing `feat/chubby-widget-catalog`
 
 | Screen | Main task | Required content and states |
 | --- | --- | --- |
-| Catalog | Find a service and widget | Plain service marks, widget purpose, availability. Sample remains a separate trial area. Unavailable services have no connection action. |
-| Service detail | Choose a widget and size | Vercel deployment status first; accurate small/medium previews, production scope, connection requirement, refresh/tap limitations. |
-| Connection | Add or remove an account | Token entry, local secure storage explanation, validation progress, invalid/expired token recovery, disconnect consequences. No token appears in previews. |
-| Configuration | Select a resource and instance options | Account, project, production environment, layout and example preview. Loading, empty project list, retry, cancel, and save. Configuration is per Android instance. |
+| Catalog | Review widgets and find a service | Configured instances are full-size overlapping cards; selecting a card brings it to the front without resizing. Manage widget opens its setup. Service entries are widget-style previews with an inline Set up widget action; unsupported integrations keep a disabled Coming soon state. |
+| Service setup | Connect and configure a widget | One page for account access, project, size, preview, production scope, refresh/tap limits, and Add widget. Include token validation, loading, empty results, retry, and cancellation. Configuration is per instance; account disconnect has a shared effect. |
 | Launcher handoff | Place a widget | Request placement, explain fallback picker flow, distinguish opening the prompt from confirmed placement. Picker entry and cancellation remain test cases. |
 | Existing instance | Review or change its setup | Current account/resource, last update, stale/error status, refresh and configuration actions. Changes affect only this instance. |
 
+The initial route is Catalog → Vercel setup → Android placement. Service detail, connection, and configuration are combined on the setup page. A separate top-level Connections destination is unnecessary for v1. Existing-instance editing reuses setup with saved settings.
+
+A service is a platform such as Vercel. A connection is authorized access to one account on that service. A resource is a project within that account. Several independently configured widgets may share a connection and resource cache. Moss has no separate account/login or backend; the provider token goes in secure storage, while connection references, per-widget preferences, and cached results stay in a local database. The browser demo keeps sample selections in memory and collects no credentials.
+
+Vercel setup defaults to All projects in the selected authorized account/team scope. A project filter narrows an individual widget. Small shows the latest deployment and project; medium adds a feed with names on the left, statuses on the right, and separate timestamps. This replaces the earlier project-only requirement.
+
 ## Service readiness
 
-Ticket 02 implements connection and project selection after ticket 01 acceptance. Tickets 03–06 add independent small widgets, refresh/cache states, meaningful medium history, and connection lifecycle. Each checklist change gets a focused branch when independently reviewable. A service becomes available only when its implemented flow and native widget match the previews.
+Follow [the audited ticket index](issues/README.md) for feature ownership and dependencies. Ticket 06 is folded into 02 and 03. A service becomes available only when its implemented flow and native widget match the previews.
 
 Large sample resizing is foundation evidence, not approval of an oversized production layout. Offer a large service widget only when it adds useful content. GitHub needs a selected, API-supported purpose; Copilot and Reddit remain unavailable pending official access checks.
 

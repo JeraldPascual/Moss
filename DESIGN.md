@@ -14,7 +14,13 @@ Provider widget direction: use a large, cropped silhouette of the service mark b
 
 Write plain labels and use layout hierarchy instead of decorative middle-dot separators between text fragments.
 
-App identity uses the existing leaf enlarged to fill the icon canvas, with its two greens and forest vein. Maintain separate transparent adaptive foreground and solid forest launcher background. Review square, circular, and rounded masks; no tiny leaf centered inside a second tile. The launcher owns its required background and mask.
+Design reviews use realistic sample content for LaunchpadPH, 2Agenda, and the portfolio. Mark the browser frame as Demo data, keep actions explicitly simulated, and show meaningful deployment times/history, loading, empty, stale, error, and disconnected states. Production availability in the native app remains unchanged until integration work is accepted.
+
+The catalog uses full-size overlapping cards for configured widget instances. Selecting a card moves it to the front while every card keeps its dimensions. A separate Manage widget action opens setup. Services below are widget previews with setup actions inside supported cards. The reference supplies the stacking interaction; Moss retains its forest/lime/paper palette and chubby icon system.
+
+Medium Vercel layouts balance scope/project information against the latest deployment status, then use full-width rows with project names, right-aligned states, and separate times. Small layouts center the essential project/state information. Metadata uses layout, not em dashes. All projects remains scoped to the selected authorized account/team.
+
+App identity uses the existing leaf enlarged to fill the icon canvas, with its two greens and forest vein. The owner approved the third, rounded variant. Maintain separate transparent adaptive foreground and solid forest launcher background; the launcher owns the actual mask. The rounded mark is the preferred composed logo, with no tiny leaf centered inside a second tile.
 
 Interaction feedback uses a 150 ms ease-out press to 0.96 scale, restoring on release. Reduced motion keeps static opacity feedback and skips scale. Future navigation should preserve continuity without delaying tasks. Static launcher widgets have no continuous animation.
 

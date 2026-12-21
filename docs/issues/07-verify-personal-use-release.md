@@ -2,9 +2,9 @@
 
 **What to build:** Verify and fix the complete Vercel widget workflow in the installed phone build and configured CI.
 
-**Blocked by:** 05: Add medium deployment history; 06: Reconfigure, disconnect, and reconnect.
+**Blocked by:** 05, including its connection, instance, and refresh dependency chain. Ticket 06 is superseded.
 
-**Status:** ready-for-agent
+**Status:** blocked by 05. This is integrated regression and evidence collection, not another implementation of earlier tickets. Build only when requested.
 
 - [ ] Run typecheck, lint, relevant tests, and Android build; report actual results.
 - [ ] On the physical phone verify both add flows, cancellation, reconfiguration, resize, removal, taps, large text, and long content.

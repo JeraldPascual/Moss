@@ -93,7 +93,7 @@
 #moss-phone-preview .review-row span:last-child{font-size:calc(10px * var(--text-scale))}
 #moss-phone-preview .compact .service-widget.small .provider{display:none}
 #moss-phone-preview .compact .service-widget.small .project-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(16px * var(--text-scale))}
-#moss-phone-preview .compact .service-widget.small .deployment-state{font-size:calc(18px * var(--text-scale))}
+#moss-phone-preview .compact .service-widget.small .deployment-state{font-size:calc(16px * var(--text-scale));line-height:1.2}
 #moss-phone-preview .concepts{overflow-wrap:anywhere;min-width:0}
 #moss-phone-preview .service-widget.small>div{min-width:0;max-width:100%}
 #moss-phone-preview .compact .service-widget.small .example-caption{margin-top:0;font-size:calc(9px * var(--text-scale));line-height:1.2}
@@ -118,6 +118,69 @@
 #moss-phone-preview .identity-masks img:nth-child(3){border-radius:28%}
 #moss-phone-preview .preview-note a{color:#173e2c}
 @media(prefers-reduced-motion:reduce){#moss-phone-preview .add{transition:opacity 150ms ease-out}#moss-phone-preview .add:not(:disabled):active{transform:none}}
+
+#moss-phone-preview .demo-label{font-weight:800;background:#173e2c;color:#d0ef7a;padding:8px 12px;border-radius:20px}
+#moss-phone-preview .connection-summary{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:24px 0}
+#moss-phone-preview .connection-summary p{margin:4px 0}
+#moss-phone-preview .connection-summary strong{font-size:calc(16px * var(--text-scale))}
+#moss-phone-preview .field select{display:block;width:100%;min-width:0;max-width:100%;margin-top:8px;padding:12px;border:1px solid #546a5c;border-radius:12px;background:#f5f3ea;color:#173e2c;font:inherit}
+#moss-phone-preview .flow-concept button{font-size:calc(14px * var(--text-scale));max-width:100%;overflow-wrap:anywhere;transition:opacity 150ms ease-out,transform 150ms cubic-bezier(.2,0,0,1)}
+#moss-phone-preview .flow-concept button:not(:disabled):active{transform:scale(.96)}
+#moss-phone-preview .flow-concept .demo-primary{background:#173e2c;color:#d0ef7a;width:100%}
+#moss-phone-preview .flow-concept{overflow-wrap:anywhere;min-width:0}
+#moss-phone-preview .demo-history{font-size:calc(11px * var(--text-scale));line-height:1.6;margin:12px 0}
+#moss-phone-preview .service-widget.small .demo-history,#moss-phone-preview .service-widget.small .deployment-context{display:none}
+#moss-phone-preview .service-widget[data-state=error] .deployment-state{color:#ffbfb2}
+#moss-phone-preview .service-widget[data-state=stale] .example-caption{color:#ffe3a3}
+#moss-phone-preview .approved-logo{width:160px;height:160px;border-radius:28%;margin:20px 0}
+@media(prefers-reduced-motion:reduce){#moss-phone-preview .flow-concept button{transition:opacity 150ms ease-out}#moss-phone-preview .flow-concept button:not(:disabled):active{transform:none}}
+#moss-phone-preview .catalog-setup{font:800 14px MossNunito;min-height:48px;background:#173e2c;color:#d0ef7a;border:0;border-radius:24px;padding:10px 18px;margin-top:10px}
+#moss-phone-preview .service-widget.small[data-state=reconnect] .deployment-state{font-size:calc(14px * var(--text-scale))}
+
+
+#moss-phone-preview .catalog-heading{font-size:calc(24px * var(--text-scale));margin:30px 0 16px;font-weight:900}
+#moss-phone-preview .wallet-stack{position:relative;--card-height:230px;--card-offset:88px;height:calc(var(--card-height) + 2 * var(--card-offset));margin-bottom:16px}
+#moss-phone-preview .wallet-card{position:absolute;top:0;left:0;display:block;align-content:start;text-align:left;width:100%;height:var(--card-height);border:0;border-radius:28px;padding:20px;background:#173e2c;color:#f5f3ea;font-family:MossNunito;transform:translateY(calc(var(--slot) * var(--card-offset)));transition:transform 250ms cubic-bezier(.2,0,0,1);cursor:pointer;overflow:hidden}
+#moss-phone-preview .wallet-card:nth-child(2){background:#d0ef7a;color:#173e2c}
+#moss-phone-preview .wallet-card:nth-child(3){background:#e3dbf4;color:#173e2c}
+#moss-phone-preview .wallet-provider{display:block;font-size:calc(11px * var(--text-scale));margin-bottom:4px}
+#moss-phone-preview .wallet-project{display:block;font-weight:900;font-size:calc(20px * var(--text-scale));line-height:1.2;overflow-wrap:anywhere}
+#moss-phone-preview .wallet-card-details{display:flex;flex-direction:column;justify-content:end;gap:8px;margin-top:24px}
+#moss-phone-preview .wallet-state{font-size:calc(24px * var(--text-scale));font-weight:900;text-align:right}
+#moss-phone-preview .wallet-commit{font-size:calc(13px * var(--text-scale));line-height:1.4}
+#moss-phone-preview .wallet-time{font-size:calc(11px * var(--text-scale));text-align:right}
+#moss-phone-preview .wallet-manage{font:800 calc(13px * var(--text-scale)) MossNunito;background:none;border:1px solid #546a5c;color:#173e2c;min-height:48px;border-radius:24px;padding:10px 16px;width:100%}
+#moss-phone-preview .compact .wallet-stack{--card-height:340px;--card-offset:124px}
+#moss-phone-preview .catalog-service{margin:16px 0;padding:20px}
+#moss-phone-preview .service-card-heading{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+#moss-phone-preview .service-card-heading h3{font-size:calc(18px * var(--text-scale));font-weight:800;margin:0;line-height:1.3;overflow-wrap:anywhere}
+#moss-phone-preview .catalog-service:not(.github-concept):not(.future-service) .service-card-heading .glyph{color:#d0ef7a}
+#moss-phone-preview .catalog-service:not(.github-concept):not(.future-service) .service-card-heading use{fill:#d0ef7a}
+#moss-phone-preview .card-action{font:800 calc(14px * var(--text-scale)) MossNunito;min-height:48px;border:0;border-radius:24px;padding:12px 18px;background:#d0ef7a;color:#173e2c;margin-top:20px;max-width:100%;overflow-wrap:anywhere;cursor:pointer}
+#moss-phone-preview .card-action:disabled{background:transparent;color:inherit;opacity:.7;padding-left:0;cursor:default}
+#moss-phone-preview .future-service{background:#e8eedc;color:#173e2c}
+#moss-phone-preview .future-service p{font-size:calc(13px * var(--text-scale));line-height:1.5}
+@media(prefers-reduced-motion:reduce){#moss-phone-preview .wallet-card{transition:none}}
+
+#moss-phone-preview .deployment-overview{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin:12px 0}
+#moss-phone-preview .deployment-overview .project-name{margin:0}
+#moss-phone-preview .latest-state{display:flex;flex-direction:column;align-items:flex-end;min-width:0}
+#moss-phone-preview .latest-label{font-size:calc(10px * var(--text-scale));font-weight:600;color:#c7d6c7}
+#moss-phone-preview .deployment-state{justify-content:flex-end;text-align:right;line-height:1.2}
+#moss-phone-preview .demo-history{margin:18px 0 8px}
+#moss-phone-preview .history-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:2px;padding:9px 0;border-bottom:1px solid #c7d6c733}
+#moss-phone-preview .history-project{font-weight:800;overflow-wrap:anywhere}
+#moss-phone-preview .history-state{text-align:right;font-weight:800;color:#d0ef7a}
+#moss-phone-preview .history-age{grid-column:1 / -1;text-align:right;font-size:calc(10px * var(--text-scale));color:#c7d6c7}
+#moss-phone-preview .example-caption{text-align:right}
+#moss-phone-preview .service-widget.small .deployment-overview{display:block;text-align:center;margin:0}
+#moss-phone-preview .service-widget.small .latest-state{align-items:center}
+#moss-phone-preview .service-widget.small .latest-label{display:none}
+#moss-phone-preview .service-widget.small .project-name{margin-bottom:6px}
+#moss-phone-preview .service-widget.small .deployment-state{justify-content:center;text-align:center}
+#moss-phone-preview .service-widget.small .provider,#moss-phone-preview .service-widget.small .example-caption{text-align:center}
+#moss-phone-preview .compact .service-widget.small .project-name{font-size:calc(14px * var(--text-scale))}
+#moss-phone-preview .compact .service-widget.small .example-caption{font-size:calc(8px * var(--text-scale))}
 </style>
 <div id="moss-phone-preview">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -129,7 +192,8 @@
     <symbol id="moss-preview-reddit" viewBox="0 0 32 32"><path d="m18 12 3-7 6 2" fill="none" stroke="#173e2c" stroke-width="2.5" stroke-linecap="round"/><circle cx="27" cy="7" r="3" fill="#173e2c"/><circle cx="5" cy="17" r="4" fill="#173e2c"/><circle cx="27" cy="17" r="4" fill="#173e2c"/><path d="M3 21c0-7 6-11 13-11s13 4 13 11c0 5-6 8-13 8S3 26 3 21Z" fill="#173e2c"/><circle cx="11" cy="19" r="2" fill="#ffd9bc"/><circle cx="21" cy="19" r="2" fill="#ffd9bc"/><path d="M11 24q5 3 10 0" fill="none" stroke="#ffd9bc" stroke-width="2" stroke-linecap="round"/></symbol>
   </defs></svg>
   <div class="preview-toolbar">
-    <label>View <select id="moss-preview-view"><option value="catalog">Moss catalog</option><option value="services">Service icons</option><option value="concepts">Service widget concepts</option><option value="detail">Service detail concept</option><option value="configure">Configuration concept</option><option value="connections">Connections concept</option><option value="identity">App icon</option><option value="home">Home-screen widget</option></select></label>
+    <label>View <select id="moss-preview-view"><option value="catalog">Moss catalog</option><option value="services">Service icons</option><option value="concepts">Service widget concepts</option><option value="detail">Vercel setup</option><option value="identity">App icon</option><option value="home">Home-screen widget</option></select></label>
+    <span class="demo-label">Demo data</span><label>State <select id="demo-scenario"><option value="project">Project default</option><option>Ready</option><option>Building</option><option>Error</option><option>Loading</option><option>Empty</option><option>Stale</option></select></label>
     <label>Text size <select id="moss-preview-scale"><option value="1">Default</option><option value="1.3">Large (130%)</option><option value="2">Largest (200%)</option></select></label>
   </div>
   <div class="phone" aria-label="Moss Android phone design preview">
@@ -138,79 +202,60 @@
       <main class="app-content">
         <header class="topbar"><div class="wordmark"><span class="leaf-tile"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-leaf"/></svg></span><span>moss</span></div><span class="local"><svg aria-hidden="true"><use href="#moss-preview-shield"/></svg>Local only</span></header>
         <h1>Home-screen<br>widgets.</h1><p class="intro">A little closer to what matters.</p>
-        <section class="sample" aria-label="Sample widget">
-          <div class="sample-heading"><h2>Start with a sample</h2><span class="example">Example data</span></div>
-          <p class="description">A small widget to try placement and resizing. No connection needed.</p>
-          <div class="widget"><span class="widget-label">Moss sample</span><div><div class="widget-state">Ready</div><div class="widget-detail">Example deployment</div></div><span class="widget-example">Example data</span></div>
-          <div class="size">Small<span>About 2 × 2 cells</span></div>
-          <button class="add cursor-interaction" id="moss-preview-add" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7v18M7 16h18" stroke="#d0ef7a" stroke-width="5" stroke-linecap="round"/></svg>Add sample widget</button>
-          <p class="feedback" id="moss-preview-feedback" aria-live="polite" hidden></p>
-        </section>
+        <h2 class="catalog-heading">Your widgets</h2>
+        <div id="wallet-stack" class="wallet-stack" aria-label="Configured demo widgets"></div><button type="button" class="wallet-manage" id="wallet-manage">Manage Portfolio widget</button>
         <div class="services-heading"><h2>Services</h2></div>
-        <div class="service"><div class="service-icon"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-vercel"/></svg></div><div class="service-copy"><h3>Vercel</h3><p>Production deployments</p><small>Coming soon</small></div></div>
-        <div class="service"><div class="service-icon"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-github"/></svg></div><div class="service-copy"><h3>GitHub</h3><p>Repositories, pull requests, and reviews</p><small>Coming soon</small></div></div>
-        <div class="service"><div class="service-icon"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-copilot"/></svg></div><div class="service-copy"><h3>GitHub Copilot</h3><p>Official usage, where available</p><small>Coming soon</small></div></div>
-        <div class="service"><div class="service-icon"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-reddit"/></svg></div><div class="service-copy"><h3>Reddit</h3><p>Subreddit posts, subject to API access</p><small>Coming soon</small></div></div>
+        <article class="service-widget catalog-service" data-demo-widget>
+          <div class="service-card-heading"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 5 13 22H3Z" fill="#d0ef7a"/></svg><h3>Vercel</h3></div>
+          <svg class="silhouette" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 5 13 22H3Z" fill="#d0ef7a"/></svg>
+          <div class="deployment-overview"><div class="project-name" data-project>LaunchpadPH</div><div class="latest-state"><span class="latest-label">Latest</span><div class="deployment-state" data-state>Ready</div></div></div><div class="deployment-context" data-context>Improve project submission form</div><div class="example-caption" data-age>2 min ago</div>
+          <button type="button" class="card-action" data-open="detail">Set up widget</button>
+        </article>
+        <article class="service-widget catalog-service github-concept">
+          <div class="service-card-heading"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-github"/></svg><h3>GitHub</h3></div>
+          <div class="project-name">3 pending reviews</div><div class="review-row"><span>Improve project cards</span><span>#82</span></div><div class="review-row"><span>Add task filters</span><span>#41</span></div><button type="button" class="card-action" disabled>Coming soon</button>
+        </article>
+        <article class="service-widget catalog-service future-service">
+          <div class="service-card-heading"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-copilot"/></svg><h3>GitHub Copilot</h3></div><div class="project-name">Usage at a glance</div><p>Official account access is under review.</p><button type="button" class="card-action" disabled>Coming soon</button>
+        </article>
+        <article class="service-widget catalog-service future-service">
+          <div class="service-card-heading"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-reddit"/></svg><h3>Reddit</h3></div><div class="project-name">From r/androiddev</div><p>How are home-screen widgets handling large text?</p><p>Share a project from this week</p><button type="button" class="card-action" disabled>Coming soon</button>
+        </article>
         <footer class="footer"><svg aria-hidden="true"><use href="#moss-preview-leaf"/></svg><p>Moss keeps configuration and service data on this device.</p></footer>
       </main>
       <section class="concepts" aria-label="Service widget concepts with example data">
-        <h2>A little more<br>recognizable.</h2>
-        <p class="concept-intro">Service silhouettes, soft corners, and the information that matters. Illustrative concepts with example data.</p>
+        <h2>Widget layouts</h2>
+        <p class="concept-intro">Small shows the latest deployment. Medium adds recent history. The selected demo project and state apply to both.</p>
         <p class="concept-size">Small Vercel widget (about 2 × 2)</p>
-        <div class="service-widget small">
-          <svg class="silhouette" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 5 13 22H3Z" fill="#d0ef7a" stroke="#d0ef7a" stroke-width="2" stroke-linejoin="round"/></svg>
-          <div class="provider">Vercel production</div><div><div class="project-name">LaunchpadPH</div><div class="deployment-state"><span class="state-dot"></span>Ready</div></div><div class="example-caption">Example data</div>
-        </div>
-        <p class="concept-size">Medium Vercel widget (about 4 × 2)</p>
-        <div class="service-widget">
-          <svg class="silhouette" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 5 13 22H3Z" fill="#d0ef7a" stroke="#d0ef7a" stroke-width="2" stroke-linejoin="round"/></svg>
-          <div class="provider">Vercel production</div><div class="project-name">LaunchpadPH</div><div class="deployment-state"><span class="state-dot"></span>Ready</div><div class="deployment-context">Latest production deployment</div><div class="deployment-history"><span><i class="state-dot"></i>Ready</span><span><i class="state-dot"></i>Ready</span><span><i class="state-dot error-dot"></i>Error</span></div><div class="example-caption">Example deployment history</div>
-        </div>
-        <p class="concept-size">Medium GitHub widget (about 4 × 2)</p>
+        <div class="service-widget small"  data-demo-widget><svg class="silhouette" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 5 13 22H3Z" fill="#d0ef7a"/></svg><div class="provider">Vercel production</div><div><div class="deployment-overview"><div class="project-name" data-project>LaunchpadPH</div><div class="latest-state"><span class="latest-label">Latest</span><div class="deployment-state" data-state>Ready</div></div></div></div><div class="deployment-context" data-context>Improve project submission form</div><div class="demo-history" data-history></div><div class="example-caption" data-age>2 min ago</div></div>
+<p class="concept-size">Medium Vercel widget (about 4 × 2)</p>
+        <div class="service-widget "  data-demo-widget><svg class="silhouette" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 5 13 22H3Z" fill="#d0ef7a"/></svg><div class="provider">Vercel production</div><div><div class="deployment-overview"><div class="project-name" data-project>LaunchpadPH</div><div class="latest-state"><span class="latest-label">Latest</span><div class="deployment-state" data-state>Ready</div></div></div></div><div class="deployment-context" data-context>Improve project submission form</div><div class="demo-history" data-history></div><div class="example-caption" data-age>2 min ago</div></div>
+<p class="concept-size">Medium GitHub widget (about 4 × 2)</p>
         <div class="service-widget github-concept">
           <svg class="silhouette" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 12 6 5l8 4h4l8-4-1 7c3 3 3 9-1 12-4 3-12 3-16 0-4-3-4-9-1-12Z" fill="#173e2c"/></svg>
-          <div class="provider">GitHub review queue concept</div><div class="project-name">Pending reviews</div><div class="review-row"><span>LaunchpadPH</span><span>2 reviews</span></div><div class="review-row"><span>2Agenda</span><span>1 review</span></div><div class="example-caption">Example review queue</div>
+          <div class="provider">GitHub review queue</div><div class="project-name">Pending reviews</div><div class="review-row"><span>#82 Improve project cards</span><span>Review requested</span></div><div class="review-row"><span>#41 Add task filters</span><span>Changes requested</span></div><div class="example-caption">Updated 5 min ago</div>
         </div>
         <p class="concept-note">Planned integrations. These previews do not represent live account data or working GitHub widgets.</p>
       </section>
-      <section class="flow-concept" data-view="detail"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-vercel"/></svg><h2>Vercel</h2><p>Deployment status and recent production history.</p><div class="sizes" aria-label="Preview size"><button type="button" data-size="small" aria-pressed="true">Small</button><button type="button" data-size="medium" aria-pressed="false">Medium</button></div><div class="service-widget small" id="detail-widget"><div class="provider">Vercel production</div><div><div class="project-name">LaunchpadPH</div><div class="deployment-state">Ready</div></div><div class="example-caption">Example data</div></div><p>Requires a Vercel connection and a selected project. Tapping a deployment opens its Vercel dashboard.</p><p>Background refresh depends on Android scheduling and provider limits.</p><button type="button" disabled>Connection coming soon</button></section><section class="flow-concept" data-view="configure"><h2>Configure widget</h2><p>Layout concept. Controls become available with the Vercel integration.</p><div class="field">Service<span>Vercel deployment status</span></div><div class="field">Account<span>No connection</span></div><div class="field">Project<span>Connect Vercel to select a project</span></div><div class="field">Environment<span>Production</span></div><p>Each placed widget keeps its own project and settings.</p><button type="button" disabled>Add widget</button></section><section class="flow-concept" data-view="connections"><h2>Connections</h2><p>Service credentials stay in secure storage on this device.</p><div class="service"><div class="service-icon"><svg class="glyph" aria-hidden="true"><use href="#moss-preview-vercel"/></svg></div><div class="service-copy"><h3>Vercel</h3><p>No account connected</p><small>Coming soon</small></div></div><p>The connection flow is planned for ticket 02. Token entry, validation, and disconnect states will be reviewed there.</p><button type="button" disabled>Connect Vercel</button></section><section class="flow-concept" data-view="identity"><h2>The Moss leaf</h2><p>Enlarged, two-tone artwork. Launcher mask previews:</p><div class="identity-masks"><img src="/moss-icon.svg" alt="Square Moss app icon"><img src="/moss-icon.svg" alt="Circular Moss app icon"><img src="/moss-icon.svg" alt="Rounded Moss app icon"></div><p>Icon assets are prepared for the next requested build. The installed APK is unchanged.</p></section><section class="home-view" aria-label="Home-screen widget example"><div class="home-time">9:41</div><div class="home-date">Monday, December 21</div><div class="widget"><span class="widget-label">Moss sample</span><div><div class="widget-state">Ready</div><div class="widget-detail">Example deployment</div></div><span class="widget-example">Example data</span></div><div class="widget-app-name">Moss sample</div></section>
+      <section class="flow-concept" data-view="detail" aria-label="Vercel widget setup">
+<svg class="glyph" aria-hidden="true"><use href="#moss-preview-vercel"/></svg>
+<h2>Vercel</h2><p>Production deployments, at a glance.</p>
+<div class="connection-summary"><div><strong data-account>Jerald Pascual</strong><p id="demo-connection-state">Connected</p></div><button type="button" id="demo-toggle-connection">Disconnect</button></div>
+<label class="field" for="demo-project">Scope<select id="demo-project"><option>All projects</option><option>LaunchpadPH</option><option>2Agenda</option><option>Portfolio</option></select></label>
+<p id="demo-domain">launchpadph.vercel.app</p>
+<div class="sizes" aria-label="Widget size"><button type="button" data-size="small" aria-pressed="true">Small</button><button type="button" data-size="medium" aria-pressed="false">Medium</button></div>
+<div class="service-widget small" id="detail-widget" data-demo-widget><svg class="silhouette" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 5 13 22H3Z" fill="#d0ef7a"/></svg><div class="provider">Vercel production</div><div><div class="deployment-overview"><div class="project-name" data-project>LaunchpadPH</div><div class="latest-state"><span class="latest-label">Latest</span><div class="deployment-state" data-state>Ready</div></div></div></div><div class="deployment-context" data-context>Improve project submission form</div><div class="demo-history" data-history></div><div class="example-caption" data-age>2 min ago</div></div>
+<p id="demo-selection">LaunchpadPH, small widget</p>
+<button type="button" class="demo-primary" id="demo-save">Add widget</button><p id="demo-save-feedback" role="status"></p>
+<p>Each widget keeps its own scope and optional project filter. Tapping a deployment opens Vercel. Background updates depend on Android scheduling and provider limits.</p>
+</section>
+<section class="flow-concept" data-view="identity"><h2>The Moss leaf</h2><p>Approved logo</p><img class="approved-logo" src="/moss-icon.svg" alt="Approved rounded Moss leaf logo"><p>The Android launcher applies its own mask. Icon assets are ready for the next requested build.</p></section><section class="home-view" aria-label="Home-screen widget example"><div class="home-time">9:41</div><div class="home-date">Monday, December 21</div><div class="widget"><span class="widget-label">Moss sample</span><div><div class="widget-state">Ready</div><div class="widget-detail">Example deployment</div></div><span class="widget-example">Example data</span></div><div class="widget-app-name">Moss sample</div></section>
     </div>
     <div class="gesture" aria-hidden="true"></div>
   </div>
-  <p class="preview-note">Design concepts. Service controls are unavailable. <a href="/font-license">Font license</a>.</p>
+  <p class="preview-note">Demo data and simulated actions. No accounts are connected; no settings are saved after reload. <a href="/font-license">Font license</a>.</p>
 </div>
-<script>
-(()=>{
-  const root=document.getElementById('moss-phone-preview');
-  root.querySelectorAll('[data-size]').forEach(button=>button.addEventListener('click',()=>{
-    root.querySelectorAll('[data-size]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
-    root.querySelector('#detail-widget').classList.toggle('small',button.dataset.size==='small');
-  }));
-  const screen=root.querySelector('.screen');
-  const catalog=root.querySelector('.app-content');
-  const home=root.querySelector('.home-view');
-  const concepts=root.querySelector('.concepts');
-  root.querySelector('#moss-preview-view').addEventListener('change',event=>{
-    root.querySelectorAll('.flow-concept').forEach(view=>view.style.display=view.dataset.view===event.target.value?'block':'none');
-    const showFlow=['detail','configure','connections','identity'].includes(event.target.value);
-    const showHome=event.target.value==='home';
-    const showConcepts=event.target.value==='concepts';
-    catalog.style.display=showHome||showConcepts||showFlow?'none':'block';home.style.display=showHome?'block':'none';concepts.style.display=showConcepts?'block':'none';screen.scrollTop=0;
-    if(event.target.value==='services'){screen.scrollTop+=root.querySelector('.services-heading').getBoundingClientRect().top-screen.getBoundingClientRect().top-20;}
-  });
-  root.querySelector('#moss-preview-scale').addEventListener('change',event=>{
-    const scale=Number(event.target.value);screen.style.setProperty('--text-scale',scale);screen.classList.toggle('compact',scale>1);
-    root.querySelectorAll('.widget-label').forEach(label=>label.textContent=scale>1?'Sample':'Moss sample');
-  });
-  root.querySelector('#moss-preview-add').addEventListener('click',()=>{
-    const feedback=root.querySelector('#moss-preview-feedback');feedback.hidden=false;feedback.textContent='On Android, this opens the launcher’s widget placement prompt. This preview does not place a widget.';
-  });
-  const initialView=new URLSearchParams(location.search).get('view')||'catalog';
-  if(['catalog','services','concepts','home','detail','configure','connections','identity'].includes(initialView)){
-    const picker=root.querySelector('#moss-preview-view');picker.value=initialView;picker.dispatchEvent(new Event('change'));
-  }
-})();
-</script>
+<script src="/preview.js" defer></script>
 
 <!-- Bundled Nunito font license
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
