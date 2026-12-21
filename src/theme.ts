@@ -8,4 +8,14 @@ export const colors = {
   surface: '#E8EEDC',
   onForest: '#F5F3EA',
   onForestMuted: '#C7D6C7',
+  lilac: '#E3DBF4',
+  sky: '#C7EAF3',
+  peach: '#FFD9BC',
+  leaf: '#85C963',
 } satisfies Record<string, `#${string}`>;
+
+export const fonts = {
+  body: 'Nunito_600SemiBold',
+  title: 'Nunito_800ExtraBold',
+  display: 'Nunito_900Black',
+};

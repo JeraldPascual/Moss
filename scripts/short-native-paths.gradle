@@ -1,0 +1,17 @@
+gradle.beforeProject { project ->
+    ['com.android.application', 'com.android.library'].each { pluginId ->
+        project.pluginManager.withPlugin(pluginId) {
+            def android = project.extensions.getByName('android')
+            android.defaultConfig.externalNativeBuild.cmake.arguments.add('-DCMAKE_OBJECT_PATH_MAX=240')
+            android.defaultConfig.externalNativeBuild.cmake.arguments.addAll([
+                '-DCMAKE_JOB_POOLS=moss_compile=1;moss_link=1',
+                '-DCMAKE_JOB_POOL_COMPILE=moss_compile',
+                '-DCMAKE_JOB_POOL_LINK=moss_link'
+            ])
+            def checkoutId = Integer.toHexString(project.rootProject.projectDir.absolutePath.hashCode())
+            android.externalNativeBuild.cmake.buildStagingDirectory = new File(
+                System.getProperty('user.home'), ".cache/moss-native/${checkoutId}/${project.name}"
+            )
+        }
+    }
+}

@@ -2,6 +2,10 @@ import type { ExpoConfig } from 'expo/config';
 import type { WithAndroidWidgetsParams } from 'react-native-android-widget';
 
 const widgets = {
+  fonts: [
+    './node_modules/@expo-google-fonts/nunito/600SemiBold/Nunito_600SemiBold.ttf',
+    './node_modules/@expo-google-fonts/nunito/800ExtraBold/Nunito_800ExtraBold.ttf',
+  ],
   widgets: [
     {
       name: 'MossSample',
@@ -28,5 +32,5 @@ export default {
     package: 'me.jeraldpascual.moss',
     allowBackup: false,
   },
-  plugins: ['expo-dev-client', ['react-native-android-widget', widgets]],
+  plugins: ['expo-dev-client', 'expo-font', ['react-native-android-widget', widgets]],
 } satisfies ExpoConfig;

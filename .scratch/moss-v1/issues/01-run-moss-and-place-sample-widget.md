@@ -4,7 +4,9 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** in-progress; code checks pass, native installation and phone acceptance blocked by missing Android SDK and no connected device.
+**Status:** in-progress; ARM64 standalone APK built and signature/package verification passed. Owner-led phone/UI acceptance remains pending.
+
+After the APK handoff, the owner tests through scrcpy. Prioritize the resulting UI feedback, complete this ticket, then proceed to ticket 02.
 
 - [x] Select an Android widget integration with per-instance configuration support and record the choice.
 - [ ] The Android development build launches on the physical phone and a labeled sample widget can be added from the picker.

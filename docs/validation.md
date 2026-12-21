@@ -13,7 +13,7 @@ Recorded during the initial Android widget foundation work. These results descri
 
 The native widget boundary is replaced in Bun lifecycle/content checks. Those checks verify dispatch and content selection, not Android pixel layout or native module compatibility.
 
-## Pending or blocked
+## Initial foundation gaps
 
 - `expo run:android --device` cannot resolve the Android SDK. The expected default SDK directory is absent; `ANDROID_HOME` is unset. ADB is available within the existing scrcpy installation but is not on the normal command path.
 - ADB currently lists no connected devices. Installation, widget placement/resizing/taps, screenshots, and large-text visual acceptance have not run.
@@ -21,6 +21,19 @@ The native widget boundary is replaced in Bun lifecycle/content checks. Those ch
 - No GitHub remote exists, so pushing, opening a PR, GitHub Verified status, and actual CI results are unavailable.
 - Bun audit reports two moderate minimatch advisories in the Expo/tooling dependency chain. `bun audit fix` cannot resolve them within Expo fingerprint's dependency range. No forced major override was added.
 
+## Chubby UI and standalone build follow-up
+
+- The owner requested rounded, filled two-tone icons and a thick UI treatment. Nunito fonts are bundled for the app and native widgets; the standalone build includes their license.
+- Typecheck, lint, seven existing widget checks, Expo prebuild, and Android JavaScript export passed after the UI refinement. Independent source reviews found no remaining actionable issues.
+- A browser phone mockup supports catalog, service icons, service widget concepts, home-screen example, and text-size inspection. The silhouette-backed Vercel and GitHub concepts are example data, not live integrations or native screenshots.
+- The Android SDK, NDK, CMake, and platform/build tools have now been installed in ignored local task storage, resolving the initial missing-SDK gap.
+- Native compilation exposed Windows Ninja path limits, then parallel compiler memory exhaustion. The build now uses short checkout-specific native cache paths, bounded object paths, and serial native compile/link pools.
+- The standalone build targets ARM64 only, uses a full JDK 17 with `jlink`, and limits Gradle to one worker with a 1 GB heap and in-process Kotlin compilation. The build script rejects a configured Java runtime without `jlink` before generating the native project.
+- Metro's default parallelism stalled during embedded JavaScript packaging on this machine. Limiting Metro to two workers completed the 777-module bundle in about 14 seconds; lint passed after the configuration change.
+- The local ARM64 release-mode APK build succeeded on 2026-12-21. The APK is 27,851,728 bytes; Android `apksigner verify --verbose` passed using APK Signature Scheme v2. Package inspection confirmed `me.jeraldpascual.moss`, version `0.1.0`, minimum API 24, target API 36, and only `arm64-v8a` native code. This is a debug-key-signed personal preview, not a published release.
+- The updated dependency audit reports five moderate advisories: two in minimatch and three in the CSS selector parser included by react-native-svg. The app uses authored static SVG geometry and does not accept external SVG/CSS input. No cross-major dependency overrides were introduced.
+- The owner will handle phone testing. APK generation does not establish correct installation, launcher interaction, font scaling, or visual rendering on that device.
+
 ## Resume
 
-Install/configure the Android SDK and a compatible JDK, expose platform-tools through the command path, connect and authorize the USB-debugging phone, then follow [the development instructions](../README.md). Finish ticket 01's physical acceptance before treating its dependent tickets as unblocked.
+Use the verified APK for owner-led installation and scrcpy testing, following the [development instructions](../README.md). The local SDK and full JDK are available in ignored task storage. Finish ticket 01's physical acceptance and UI feedback before treating its dependent tickets as unblocked.
