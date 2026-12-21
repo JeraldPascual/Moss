@@ -95,3 +95,34 @@ Branch `02/connect-vercel` depends on unmerged `feat/chubby-widget-catalog` at `
 Per-instance placement/configuration belongs to 03; durable provider cache and scheduling belong to 04. Selected project and size are session-only until 03. Disconnect clears public data and secure access; revocation remains a Vercel settings action.
 
 The two-axis review found an icon-only picker mismatch and fetched history hidden by the compact preview. Both were corrected: accessible icon-only choices remain disabled for planned services, and all fetched deployments appear in a separate setup history list. No account/scope or credential-lifetime defect was identified.
+
+
+## Combined 03/04/05 personal preview, 2026-12-22
+
+Implementation is stacked above `ba4caa6` on issue-prefixed 03, 04, 05, and 07 branches with separate signed commits. No branch was merged or published.
+
+- 35 Bun tests passed with 93 assertions. TypeScript, zero-warning ESLint and Expo dependency compatibility passed. The Android boundary is replaced in Bun widget tests; native pixel layout and bridge behavior are not established by these tests.
+- Tests cover independent persisted settings, restoring an unconfigured live ID, cached service recreation, scope keys, shared requests, offline last-good data/time, persistent retry limits, revoked in-flight results, validated dashboard URLs, and dimension/text-based content selection.
+- The stale-time regression was demonstrated against the prior renderer: expected `Updated`, received `Stale data. Offline.`. It passes after preserving the time beside the failure indicator.
+- Standards review identified undersized actions and duplicate draft construction. Spec review identified lost tile identity after saved-settings removal, filtered preview scope, and a hidden stale timestamp. Both reviewers confirmed the corrections; action targets are 48 dp and save/placement share one settings builder.
+- Expo prebuild generated both Vercel providers with 2x2/4x2 targets, horizontal/vertical resize, required configuration activity, and 1,800,000 ms updates. The owned native package/confirmation receiver is registered and application backup remains disabled.
+- ADB listed no connected devices. No real credential, phone, emulator, launcher, Android process-recreation or actual scheduling test has been claimed. The browser preview remains a separate simulation. These checks remain open in 07.
+
+The personal APK remains version 0.1.0 with Android versionCode 2, ARM64 only and bundled JavaScript. It is not v1.0.0. Final distribution policies, dependency notices/contact approval, device matrix, and owner release approval remain pending. There is no remote, PR, GitHub CI or GitHub Verified evidence.
+
+A final shared-vault regression covers concurrent setup roots: queued credential writes complete before disconnect revokes/deletes access, revoked identities cannot be written again, and a fresh identity remains usable. Other app roots synchronize account changes without exposing credentials. Targeted standards review found no defect.
+
+The minimum 110 dp layout regression first failed (`minimal` expected true, received false) and then passed after reserving full-height actions only where they fit. Compact layouts retain essential production/state content, update time where space permits, and the full status in the accessibility label. Wallet cards avoid a duplicate heading that consumed preview height. Native pixel acceptance remains pending.
+
+
+### APK build and inspection
+
+The ARM64 release-mode personal APK built successfully in 17 minutes 55 seconds (644 Gradle tasks). Android lintVital passed. JavaScript/Hermes packaging included 899 modules and three app assets; native Java compilation included the owned bridge. The previous foundation APK is retained locally as `moss-0.1.0-foundation.apk`.
+
+- Output: `.scratch/builds/moss-0.1.0-preview.apk`, 28,700,473 bytes. Application source commit `6f9fc29`; later changes only record documentation/evidence.
+- Package `me.jeraldpascual.moss`, version `0.1.0`, versionCode `2`, minimum API 24, target API 36, compile API 37. APK inspection found only `arm64-v8a` native libraries.
+- `apksigner verify --verbose --print-certs` passed with APK Signature Scheme v2. Signing uses the Android debug identity for personal sideloading, not a distribution key.
+- Inspection found the embedded `assets/index.android.bundle`, Nunito 600/800 widget fonts, Nunito font license, and owned native bridge class. App font assets were bundled by Metro. This build opens without Metro; actual launch/visual/launcher behavior still needs the phone walkthrough.
+- SHA-256: `CFBD14C0BB747F6B39AE4BEDCC8FC57B537C6C300F40DD415C65A2D36874EDE6`.
+
+No APK was installed and no release was published. The [personal walkthrough](issues/07-verify-personal-use-release.md#personal-apk-testing-walkthrough) is ready for the owner. Third-party Gradle/Kotlin deprecation warnings were emitted; they did not fail this build.

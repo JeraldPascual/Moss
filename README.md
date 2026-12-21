@@ -5,9 +5,11 @@ Personal Android home-screen widgets built with React Native and Expo. Bun manag
 ## Current state
 
 - Issue 01 is complete: the earlier ARM64 sample APK passed owner-reported placement/resizing on a TECNO LI6 through scrcpy; the browser design was approved on 2026-12-22.
-- Issue 02 implements the native shell/setup, secure Vercel connection, account/team and project selection, and production deployment previews. Source checks pass; real-token and revised native UI checks remain unverified. No new APK was built.
-- Next: [03, independent Vercel widgets](docs/issues/03-place-independent-small-vercel-widgets.md). Live placement is disabled until 03; other integrations remain unavailable.
-- Current branch: `02/connect-vercel`, stacked on unmerged `feat/chubby-widget-catalog` at `1e99033` (itself dependent on the Android foundation). No remote exists, so PR/CI/GitHub signature verification is unavailable.
+- Issues 02 through 05 are implemented locally: secure Vercel setup, confirmed app/picker placement, independent instance settings/wallet, scoped cached refresh, and dimension-aware small/medium rendering. Other integrations remain unavailable.
+- Issue 07 has a successfully built and signature-verified standalone ARM64 personal preview (0.1.0, Android build code 2). Phone/live-token acceptance, final policy/notices approval and release approval remain open. No remote is configured, so PR/CI/GitHub Verified evidence is unavailable.
+- Work is stacked on unmerged dependencies: `03/independent-vercel-widgets` from `02/connect-vercel` at `ba4caa6`, then `04/refresh-offline-cache`, `05/medium-deployment-history`, and current `07/arm64-personal-preview`. Each contains focused signed commits; nothing was merged or published.
+
+Local [APK](.scratch/builds/moss-0.1.0-preview.apk), [testing walkthrough](docs/issues/07-verify-personal-use-release.md#personal-apk-testing-walkthrough), and [validation evidence](docs/validation.md). The APK is an ignored personal build output, not a published release.
 
 ## Work
 
@@ -25,7 +27,7 @@ The [preview](http://127.0.0.1:4179/?view=catalog) uses sample data and resets o
 
 ## Local data
 
-Vercel credentials, a connection ID, and selected team use Android-backed SecureStore with backup disabled. Tokens never enter public UI state or widget configuration. Fetched provider data stays in memory; per-widget settings and durable caches belong to 03/04. Disconnect clears access and fetched data; provider token revocation remains in Vercel settings.
+Vercel credentials, a connection ID, and selected team use Android-backed SecureStore with backup disabled. Tokens never enter public UI state or widget configuration. Each Android widget has a private settings record. Deployment caches are shared only for matching connection/team/production/project scopes; network failures retain the last successful result/time. Android requests updates every 30 minutes and may delay them. Manual refresh has a one-minute minimum and persistent retry/rate-limit delays. Disconnect clears access and fetched data; provider token revocation remains in Vercel settings.
 
 ## Read only what the task needs
 

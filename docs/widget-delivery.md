@@ -11,3 +11,5 @@ Instances reference immutable connection IDs and frozen team/project/production 
 One Vercel renderer serves native previews and launcher output. Available dimensions and font scale select focused small or useful medium content. Android owns physical resize/removal; deleting saved settings displays configuration on the remaining launcher tile. A removed instance cannot be recreated by an old refresh.
 
 Sources: [Android updates](https://developer.android.com/develop/ui/views/appwidgets/advanced), [configuration API](https://saleksovski.github.io/react-native-android-widget/docs/tutorial/make-widget-configurable). Native storage/receiver, provider scheduling, and launcher behavior require APK/device checks.
+
+Implementation followed the sketch. Standards/spec review corrections retained tile identity after saved-settings removal, project-filter parity in previews, timestamps during failures, and 48 dp action targets. Both review axes confirmed their findings resolved. No new product scope or credential storage owner was introduced.

@@ -3,6 +3,8 @@
 | Location | Contents |
 | --- | --- |
 | `src/screens/` | Native shell, connection/setup, deployment previews and information pages |
+| `src/instances/` | Validated per-widget records and private Android persistence bridge |
+| `native/moss/`, `plugins/` | Owned pin-success callback/storage bridge and reproducible Expo registration |
 | `src/vercel/` | Parsed API boundary, connection state machine and SecureStore adapter |
 | `src/components/`, `src/widgets/` | Shared icons and Android widget rendering/handlers |
 | `assets/branding/` | Leaf icon source and launcher assets |
@@ -27,7 +29,7 @@ Use a supported Node LTS, full JDK 17 with jlink, and Android SDK; set JAVA_HOME
 1. Install an Android SDK and compatible JDK, configure `ANDROID_HOME` and `JAVA_HOME`, and put the SDK platform-tools on the command path.
 2. Enable USB debugging on the phone, connect USB, and accept its authorization prompt. Confirm `adb devices -l` lists the device as `device`.
 3. Run `bun run android` to compile and install the Moss development build. Expo Go does not include the widget native module.
-4. Run scrcpy to control the phone. Use the launcher's widget picker for the existing sample. Live Vercel placement remains disabled until 03.
+4. Run scrcpy to control the phone. Use the launcher's widget picker for the existing sample. Live Vercel setup is available from Add and the launcher picker.
 5. Confirm placement, resizing, and tapping the sample to open Moss. All sample content must remain labeled as example data.
 
 For later sessions, start Metro with `bun start`; use `adb reverse tcp:8081 tcp:8081` for a USB connection if needed. Rebuild after native dependency or widget config changes.
