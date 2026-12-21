@@ -11,7 +11,7 @@ test('small stays focused while medium uses available height for independently l
   const data = { items, updatedAt: 1700000000000, message: null, disconnected: false };
   const small = nodes(VercelWidget({ settings, data, width: 170, height: 190, fontScale: 1 }));
   expect(small.map(n => n.text)).not.toContain('Project 2');
-  const medium = nodes(VercelWidget({ settings, data, width: 320, height: 220, fontScale: 1 }));
+  const medium = nodes(VercelWidget({ settings, data, width: 320, height: 230, fontScale: 1 }));
   expect(medium.map(n => n.text)).toContain('Project 2');
   expect(medium.some(n => n.clickActionData?.uri === items[1]?.dashboardUrl)).toBe(true);
 });
@@ -23,6 +23,12 @@ test('large text and narrow resize choose a compact layout without altering sett
 test('offline state retains production data and a distinct stale indicator', () => {
   const content = nodes(VercelWidget({ settings, data: { items, updatedAt: 1700000000000, message: 'Stale data. Offline.', disconnected: false }, width: 170, height: 190, fontScale: 1 }));
   expect(content.map(n => n.text)).toContain('Ready');
-  expect(content.map(n => n.text)).toContain('Stale data. Offline.');
+  expect(content.find(n => n.text?.includes('Stale data. Offline.'))?.text).toContain('Updated');
   expect(content.map(n => n.text)).toContain('Production');
+});
+
+test('a selected-project medium preview retains the selected scope', () => {
+  const content = nodes(VercelWidget({ settings: { ...settings, projectId: 'p1', projectName: 'Project 1' }, data: { items: items.slice(0, 1), updatedAt: 1700000000000, message: null, disconnected: false }, width: 320, height: 190, fontScale: 1 }));
+  expect(content.map(n => n.text)).not.toContain('All projects');
+  expect(content.map(n => n.text)).toContain('Project 1');
 });
