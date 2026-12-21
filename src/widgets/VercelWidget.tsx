@@ -1,30 +1,43 @@
 import { FlexWidget, TextWidget } from 'react-native-android-widget';
 import { colors, fonts } from '../theme';
 import type { WidgetData } from './data';
-export type { WidgetData } from './data';
 import type { WidgetSettings } from '../instances/repository';
-
+export type { WidgetData } from './data';
 const labels: Record<string, string> = { READY: 'Ready', ERROR: 'Error', BUILDING: 'Building', QUEUED: 'Queued', INITIALIZING: 'Starting', CANCELED: 'Cancelled', BLOCKED: 'Blocked' };
 export const deploymentStateLabel = (state: string) => labels[state] ?? 'Unknown state';
+export function widgetLayout({ width, height, fontScale }: { width: number; height: number; fontScale: number }) {
+  const effectiveHeight = height / Math.max(1, fontScale);
+  const medium = width / Math.max(1, fontScale) >= 250 && effectiveHeight >= 150;
+  return { medium, minimal: effectiveHeight < 90, hideProject: effectiveHeight < 50, rows: medium ? Math.max(0, Math.min(3, Math.floor((effectiveHeight - 118) / 34))) : 0 };
+}
 export function VercelWidget({ settings, data, width, height, fontScale, widgetId = 0 }: {
   settings: WidgetSettings; data: WidgetData; width: number; height: number; fontScale: number; widgetId?: number;
 }) {
   const latest = data.items[0];
-  const compact = height / fontScale < 125 || width / fontScale < 140;
-  const uri = `moss://widget/${widgetId}`;
-  const configure = { clickAction: 'OPEN_URI', clickActionData: { uri } };
-  const latestAction = latest?.dashboardUrl && !data.disconnected ? { clickAction: 'OPEN_URI', clickActionData: { uri: latest.dashboardUrl } } : configure;
-  return <FlexWidget style={{ width: 'match_parent', height: 'match_parent', backgroundColor: colors.forest, borderRadius: 28, padding: compact ? 8 : 16, justifyContent: 'space-between' }} accessibilityLabel={`Vercel ${settings.projectName}. ${data.disconnected ? 'Disconnected' : latest ? deploymentStateLabel(latest.state) : 'No deployments'}. ${data.message ?? ''}`}>
-    <TextWidget text="Vercel" {...configure} maxLines={1} truncate="END" style={{ fontFamily: fonts.body, fontSize: 11, color: colors.onForestMuted }} />
-    <FlexWidget {...latestAction} style={{ alignItems: 'center', width: 'match_parent' }}>
-      <TextWidget text={latest?.projectName ?? settings.projectName} maxLines={compact ? 1 : 2} truncate="END" style={{ fontFamily: fonts.title, fontSize: compact ? 14 : 18, color: colors.paper, textAlign: 'center' }} />
-      <TextWidget text="Production" maxLines={1} style={{ fontFamily: fonts.body, fontSize: 11, color: colors.onForestMuted }} />
-      <TextWidget text={data.disconnected ? 'Connect Vercel' : latest ? deploymentStateLabel(latest.state) : data.message ? 'Unavailable' : data.updatedAt ? 'No deployments' : 'Loading'} maxLines={1} truncate="END" style={{ fontFamily: fonts.title, fontSize: compact ? 16 : 24, color: latest?.state === 'ERROR' ? '#FFBFB2' : colors.lime }} />
+  const layout = widgetLayout({ width, height, fontScale });
+  const configure = { clickAction: 'OPEN_URI', clickActionData: { uri: `moss://widget/${widgetId}` } };
+  const action = (url: string | null | undefined) => url && !data.disconnected ? { clickAction: 'OPEN_URI', clickActionData: { uri: url } } : configure;
+  const state = data.disconnected ? 'Connect Vercel' : latest ? deploymentStateLabel(latest.state) : data.message ? 'Unavailable' : data.updatedAt ? 'No deployments' : 'Loading';
+  const timestamp = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+  const status = data.message ?? (timestamp ? `Updated ${timestamp}` : 'Waiting for data');
+  return <FlexWidget {...configure} style={{ width: 'match_parent', height: 'match_parent', backgroundColor: colors.forest, borderRadius: 28, padding: layout.minimal ? 6 : 12, justifyContent: 'space-between' }} accessibilityLabel={`Vercel ${settings.projectName}. Production. ${state}. ${status}`}>
+    {!layout.minimal && <TextWidget text="Vercel" maxLines={1} truncate="END" style={{ fontFamily: fonts.body, fontSize: 10, color: colors.onForestMuted }} />}
+    <FlexWidget {...action(latest?.dashboardUrl)} style={{ flexDirection: layout.medium ? 'row' : 'column', alignItems: layout.medium ? 'flex-start' : 'center', justifyContent: 'space-between', width: 'match_parent' }}>
+      <FlexWidget style={{ flex: layout.medium ? 1 : undefined, alignItems: layout.medium ? 'flex-start' : 'center' }}>
+        {!layout.hideProject && <TextWidget text={layout.medium && !settings.projectId ? 'All projects' : latest?.projectName ?? settings.projectName} maxLines={1} truncate="END" style={{ fontFamily: fonts.title, fontSize: layout.minimal ? 12 : 16, color: colors.paper, textAlign: layout.medium ? 'left' : 'center' }} />}
+        <TextWidget text="Production" maxLines={1} style={{ fontFamily: fonts.body, fontSize: layout.minimal ? 9 : 10, color: colors.onForestMuted }} />
+      </FlexWidget>
+      <TextWidget text={state} maxLines={1} truncate="END" style={{ fontFamily: fonts.title, fontSize: layout.minimal ? 14 : 22, color: latest?.state === 'ERROR' ? '#FFBFB2' : colors.lime }} />
     </FlexWidget>
-    {!compact && <TextWidget text={data.message ?? (data.updatedAt ? `Updated ${new Date(data.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Waiting for data')} maxLines={2} truncate="END" style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 10 }} />}
-    <FlexWidget style={{ flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}>
-      <TextWidget text="Configure" {...configure} style={{ color: colors.lime, fontFamily: fonts.title, fontSize: 11, paddingVertical: 6 }} />
-      <TextWidget text="Refresh" clickAction="REFRESH" style={{ color: colors.lime, fontFamily: fonts.title, fontSize: 11, paddingVertical: 6 }} />
-    </FlexWidget>
+    {data.items.slice(0, layout.rows).map(item => <FlexWidget key={item.id} {...action(item.dashboardUrl)} style={{ width: 'match_parent', flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 2, borderColor: '#C7D6C755', paddingTop: 3 }}>
+      <FlexWidget style={{ flex: 1 }}><TextWidget text={item.projectName} maxLines={1} truncate="END" style={{ color: colors.paper, fontFamily: fonts.title, fontSize: 11 }} /><TextWidget text="Production" maxLines={1} style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 9 }} /></FlexWidget>
+      <FlexWidget style={{ alignItems: 'flex-end' }}><TextWidget text={deploymentStateLabel(item.state)} maxLines={1} style={{ color: item.state === 'ERROR' ? '#FFBFB2' : colors.lime, fontFamily: fonts.title, fontSize: 11 }} /><TextWidget text={new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} maxLines={1} style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 9 }} /></FlexWidget>
+    </FlexWidget>)}
+    {!layout.minimal && <TextWidget text={status} maxLines={1} truncate="END" style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 10 }} />}
+    {layout.minimal && data.message && !layout.hideProject && <TextWidget text={data.disconnected ? 'Disconnected' : 'Stale or unavailable'} maxLines={1} truncate="END" style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 9 }} />}
+    {!layout.minimal && <FlexWidget style={{ flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}>
+      <TextWidget text="Configure" {...configure} style={{ color: colors.lime, fontFamily: fonts.title, fontSize: 10, paddingVertical: 3 }} />
+      <TextWidget text="Refresh" clickAction="REFRESH" style={{ color: colors.lime, fontFamily: fonts.title, fontSize: 10, paddingVertical: 3 }} />
+    </FlexWidget>}
   </FlexWidget>;
 }

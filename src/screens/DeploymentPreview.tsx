@@ -1,9 +1,11 @@
 import { WidgetPreview } from 'react-native-android-widget';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import { VercelWidget } from '../widgets/VercelWidget';
 import type { Deployment } from '../vercel/api';
 export { deploymentStateLabel } from '../widgets/VercelWidget';
 export function DeploymentPreview({ items, medium, allProjects }: { items: Deployment[]; medium: boolean; allProjects: boolean }) {
+  const { width: screenWidth, fontScale } = useWindowDimensions();
+  const previewWidth = Math.min(medium ? 280 : 170, Math.max(110, screenWidth - 48));
   const settings = { connectionId: 'preview', teamId: null, teamName: '', projectId: null, projectName: allProjects ? 'All projects' : items[0]?.projectName ?? 'Project', size: medium ? 'medium' : 'small', service: 'vercel', environment: 'production' } satisfies Parameters<typeof VercelWidget>[0]['settings'];
-  return <View style={{ alignItems: 'center' }}><WidgetPreview width={medium ? 280 : 170} height={medium ? 190 : 190} renderWidget={({ width, height }) => <VercelWidget settings={settings} data={{ items, updatedAt: items[0]?.createdAt ?? null, message: null, disconnected: false }} width={width} height={height} fontScale={1} />} /></View>;
+  return <View style={{ alignItems: 'center' }}><WidgetPreview width={previewWidth} height={190} renderWidget={({ width, height }) => <VercelWidget settings={settings} data={{ items, updatedAt: items[0]?.createdAt ?? null, message: null, disconnected: false }} width={width} height={height} fontScale={fontScale} />} /></View>;
 }

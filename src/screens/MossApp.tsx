@@ -57,7 +57,7 @@ function ResourceSetup({ state, connection, medium, changeSize, choose, save, ed
       {state.deployments.value.next && <Button quiet label={state.loadingMore ? 'Loading more…' : 'Load more deployments'} disabled={state.loadingMore} onPress={() => { void connection.loadMore(); }} />}
     </>}
     {state.message && <Text accessibilityLiveRegion="polite" style={s.error}>{state.message}</Text>}
-    <Button label={saving ? 'Saving?' : editing ? 'Save changes' : 'Add widget'} disabled={saving || !ready || state.projects.kind !== 'ready' || state.deployments.kind !== 'ready'} onPress={save} />
+    <Button label={saving ? 'Saving...' : editing ? 'Save changes' : 'Add widget'} disabled={saving || !ready || state.projects.kind !== 'ready' || state.deployments.kind !== 'ready'} onPress={save} />
   </>;
 }
 
@@ -136,6 +136,8 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
   }
   useEffect(() => { void connection.restore(); return () => connection.dispose(); }, [connection]);
   function cancelSetup() {
+    if (saving) return;
+    if (state.kind === 'connecting') void connection.disconnect();
     if (configuration) { configuration.setResult('cancel'); return; }
     setEditing(null); setToken('');
     if (state.kind === 'connecting') void connection.disconnect();
@@ -143,13 +145,14 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
   }
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (saving) return true;
       if (dialog) { setDialog(null); return true; }
       if (configuration) { configuration.setResult('cancel'); return true; }
       if (route !== 'catalog') { setEditing(null); setToken(''); if (state.kind === 'connecting') void connection.disconnect(); setRoute('catalog'); return true; }
       return false;
     });
     return () => subscription.remove();
-  }, [configuration, connection, dialog, route, state.kind]);
+  }, [configuration, connection, dialog, route, saving, state.kind]);
   function openSetup() { setEditing(null); setDraftReady(true); setDialog(null); setRoute('setup'); }
   function page(value: InfoRoute) { setDialog(null); setRoute(value); }
 
@@ -169,7 +172,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
           <Button label="Get Started" onPress={() => page('guide')} />
         </View>}
       </> : <>
-        <Button quiet label="Back to widgets" onPress={cancelSetup} />
+        <Button quiet label="Back to widgets" disabled={saving} onPress={cancelSetup} />
         {route === 'setup' ? <>
           <ChubbyIcon name="vercel" size={36} /><Text accessibilityRole="header" style={s.heading}>Vercel</Text>
           <Text style={s.body}>Production deployments, at a glance.</Text>
@@ -188,7 +191,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
             {state.kind === 'connected' && editing.connectionId !== state.connectionId && <><Text style={s.error}>This widget used a disconnected account.</Text><Button quiet label="Use connected account" onPress={() => setEditing({ ...editing, connectionId: state.connectionId, teamId: state.teamId, projectId: null })} /></>}
             {!configuration && <Button quiet label="Remove saved widget" onPress={() => setDialog('remove')} />}
           </>}
-          <Button quiet label="Cancel" onPress={cancelSetup} />
+          <Button quiet label="Cancel" disabled={saving} onPress={cancelSetup} />
         </> : <InfoPage page={route} navigate={page} add={() => setDialog('services')} />}
       </>}
       {feedback && <Text accessibilityLiveRegion="polite" style={s.note}>{feedback}</Text>}
@@ -196,7 +199,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
     <Modal transparent visible={dialog !== null} animationType={reduced ? 'none' : 'fade'} onRequestClose={() => setDialog(null)}>
       <View style={s.shade}><View style={s.dialog} accessibilityViewIsModal><ScrollView contentContainerStyle={s.dialogContent} keyboardShouldPersistTaps="handled">
         {dialog === 'placement' && <><Text style={s.title}>Add to home screen</Text><Text style={s.body}>Android confirms placement. The launcher controls position and resizing.</Text><Button label="Open Android placement" onPress={() => { void place(); }} /><Button quiet label="Done" onPress={() => { setDialog(null); setRoute('catalog'); void reloadWallet(); }} />{feedback && <Text style={s.note}>{feedback}</Text>}</>}
-        {dialog === 'remove' && editing && <><Text style={s.title}>Remove saved widget?</Text><Text style={s.body}>Only this widget?s settings are removed. Remove its home-screen tile through the launcher.</Text><Button label="Remove this widget" onPress={() => { void (async () => { try { await instances.remove(editing.widgetId); await redrawWidgets(); setEditing(null); setDialog(null); setRoute('catalog'); await reloadWallet(); } catch { setFeedback('Widget settings could not be removed. Retry.'); } })(); }} /></>}
+        {dialog === 'remove' && editing && <><Text style={s.title}>Remove saved widget?</Text><Text style={s.body}>Only the selected widget settings are removed. Remove its home-screen tile through the launcher.</Text><Button label="Remove this widget" onPress={() => { void (async () => { try { await instances.remove(editing.widgetId); await redrawWidgets(); setEditing(null); setDialog(null); setRoute('catalog'); await reloadWallet(); } catch { setFeedback('Widget settings could not be removed. Retry.'); } })(); }} /></>}
         {dialog === 'services' && <>
           <Text accessibilityRole="header" style={s.title}>Add a widget</Text>
           <View style={s.services}>{([{ name: 'Vercel', icon: 'vercel' }, { name: 'GitHub', icon: 'github' }, { name: 'GitHub Copilot', icon: 'copilot' }, { name: 'Reddit', icon: 'reddit' }] satisfies { name: string; icon: 'vercel' | 'github' | 'copilot' | 'reddit' }[]).map(service => <Pressable key={service.name} accessibilityRole="button" accessibilityLabel={service.name} accessibilityHint={service.icon === 'vercel' ? 'Opens Vercel setup' : 'Coming soon'} accessibilityState={{ disabled: service.icon !== 'vercel' }} disabled={service.icon !== 'vercel'} onPress={openSetup} style={[s.service, service.icon !== 'vercel' && s.dim]}><ChubbyIcon name={service.icon} size={40} /></Pressable>)}</View>
