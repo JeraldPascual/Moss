@@ -24,7 +24,7 @@ export const deploymentSchema = z.object({
 export type Project = z.infer<typeof projectSchema>;
 export type Team = z.infer<typeof teamSchema>;
 export type Deployment = z.infer<typeof deploymentSchema>;
-export type DeploymentPage = { items: Deployment[]; next: string | null };
+export type DeploymentPage = { items: Deployment[]; next: string | null; fetchedAt: number };
 export type Transport = (url: string, options: RequestInit) => Promise<Response>;
 export type Failure = 'authentication' | 'permission' | 'rate-limit' | 'network' | 'response' | 'server' | 'cancelled';
 
@@ -119,7 +119,7 @@ export function createVercelApi(transport: Transport = fetch) {
       if (projectId && data.deployments.some(item => item.projectId !== projectId)) throw new VercelError('response');
       const next = data.pagination?.next ?? null;
       if (cursor && next === cursor) throw new VercelError('response');
-      return { items: data.deployments, next };
+      return { items: data.deployments, next, fetchedAt: Date.now() };
     },
   };
 }

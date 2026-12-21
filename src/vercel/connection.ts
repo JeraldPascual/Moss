@@ -45,7 +45,7 @@ export function createConnection({ vault, api = createVercelApi(), newId }: { va
       if (operation.id !== generation) return;
       if (cursor) cursors.add(cursor);
       const items = more ? [...previous.items, ...page.items.filter(item => !previous.items.some(existing => existing.id === item.id))] : page.items;
-      emit({ ...current, projectId, deployments: { kind: 'ready', value: { items, next: page.next } }, loadingMore: false, message: null });
+      emit({ ...current, projectId, deployments: { kind: 'ready', value: { items, next: page.next, fetchedAt: page.fetchedAt } }, loadingMore: false, message: null });
     } catch (error) {
       if (operation.id !== generation) return;
       if (error instanceof VercelError && error.kind === 'authentication') {

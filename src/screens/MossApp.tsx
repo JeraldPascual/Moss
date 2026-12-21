@@ -52,7 +52,7 @@ function ResourceSetup({ state, connection, medium, changeSize, choose, save, ed
     {state.deployments.kind === 'loading' && <ActivityIndicator accessibilityLabel="Loading production deployments" color={colors.forest} />}
     {state.deployments.kind === 'error' && <><Text accessibilityLiveRegion="polite" style={s.error}>{state.deployments.message}</Text><Button quiet label="Retry deployments" onPress={() => { void connection.selectProject(state.projectId); }} /></>}
     {state.deployments.kind === 'ready' && <>
-      <DeploymentPreview items={state.deployments.value.items} medium={medium} allProjects={state.projectId === null} />
+      <DeploymentPreview updatedAt={state.deployments.value.fetchedAt} items={state.deployments.value.items} medium={medium} allProjects={state.projectId === null} />
       <Text style={s.note}>Live production data. Latest state describes one deployment, not overall account health.</Text>
       {state.deployments.value.items.length > 0 && <>
         <Text accessibilityRole="header" style={s.title}>Deployment history</Text>
