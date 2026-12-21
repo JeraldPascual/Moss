@@ -11,6 +11,13 @@ export type LocalStore = { get(key: string): Promise<string | null>; put(key: st
 export function createInstances(store: LocalStore) {
   return {
     async get(id: number) { const value = await store.get(`instance:${id}`); return value === null ? null : instanceSchema.parse(JSON.parse(value)); },
+    async editTarget(id: number, live: { widgetId: number; widgetName: string }[]) {
+      const info = live.find(item => item.widgetId === id);
+      if (!info || (info.widgetName !== 'VercelSmall' && info.widgetName !== 'VercelMedium')) return null;
+      const raw = await store.get(`instance:${id}`);
+      if (raw !== null) return instanceSchema.parse(JSON.parse(raw));
+      return instanceSchema.parse({ widgetId: id, provider: info.widgetName, connectionId: 'unconfigured', teamId: null, teamName: 'Token default scope', projectId: null, projectName: 'All projects', size: info.widgetName === 'VercelSmall' ? 'small' : 'medium', service: 'vercel', environment: 'production' });
+    },
     async list() {
       const values = await Promise.all((await store.keys('instance:')).map(key => store.get(key)));
       return values.flatMap(value => value === null ? [] : [instanceSchema.parse(JSON.parse(value))]);

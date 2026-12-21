@@ -22,3 +22,13 @@ describe('independent widget persistence', () => {
     await expect(createInstances(store).get(1)).rejects.toThrow();
   });
 });
+
+test('a tile without saved settings retains its Android ID through reconfiguration', async () => {
+  const store = localStore(); const repo = createInstances(store);
+  const target = await repo.editTarget(42, [{ widgetId: 42, widgetName: 'VercelSmall' }]);
+  expect(target?.widgetId).toBe(42);
+  if (!target) throw new Error('Missing editing target');
+  await repo.save({ ...target, connectionId: 'new-account', projectId: 'chosen' });
+  expect(await repo.get(42)).toMatchObject({ widgetId: 42, projectId: 'chosen' });
+  expect(await repo.editTarget(43, [])).toBeNull();
+});

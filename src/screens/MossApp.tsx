@@ -17,6 +17,14 @@ import { Button, ReducedMotion, s } from './ui';
 type Route = 'catalog' | 'setup' | InfoRoute;
 type Dialog = 'services' | 'menu' | 'disconnect' | 'teams' | 'projects' | 'placement' | 'remove' | null;
 
+function settingsFor(state: Connected, medium: boolean): WidgetSettings {
+  return {
+    service: 'vercel', environment: 'production', connectionId: state.connectionId,
+    teamId: state.teamId, teamName: state.teams.find(team => team.id === state.teamId)?.name ?? 'Token default scope',
+    projectId: state.projectId, projectName: state.projects.kind === 'ready' ? state.projects.value.find(project => project.id === state.projectId)?.name ?? 'All projects' : 'All projects', size: medium ? 'medium' : 'small',
+  };
+}
+
 async function readWallet() {
   const live = (await Promise.all(['VercelSmall', 'VercelMedium'].map(getWidgetInfo))).flat();
   const stored = await instances.list();
@@ -79,7 +87,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
     catch { setFeedback('Saved widgets could not be loaded. Retry by reopening Moss.'); }
   }, []);
   const edit = useCallback(async (id: number) => {
-    try { const item = await instances.get(id); setDraftReady(false); setEditing(item); setMedium(item?.size === 'medium'); setRoute('setup'); setDialog(null); if (!item) setDraftReady(true); }
+    try { const live = (await Promise.all(['VercelSmall', 'VercelMedium'].map(getWidgetInfo))).flat(); const item = await instances.editTarget(id, live); if (!item) { setFeedback('This widget is no longer on the home screen.'); return; } setDraftReady(false); setEditing(item); setMedium(item?.size === 'medium'); setRoute('setup'); setDialog(null); if (!item) setDraftReady(true); }
     catch { setFeedback('This widget could not be loaded.'); }
   }, []);
   useEffect(() => {
@@ -98,18 +106,16 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
     void (async () => {
       await connection.selectTeam(editing.teamId);
       await connection.selectProject(editing.projectId);
-      if (active) setDraftReady(true);
+      const applied = connection.getSnapshot();
+      const matched = applied.kind === 'connected' && applied.teamId === editing.teamId && applied.projectId === editing.projectId;
+      if (active) { setDraftReady(matched); if (!matched) setFeedback('The saved scope is unavailable. Choose an accessible team and project before saving.'); }
     })();
     return () => { active = false; };
   }, [connection, editing, connectionId]);
   async function save() {
     if (state.kind !== 'connected' || !draftReady || state.projects.kind !== 'ready') return;
     setSaving(true); setFeedback(null);
-    const settings: WidgetSettings = {
-      service: 'vercel', environment: 'production', connectionId: state.connectionId,
-      teamId: state.teamId, teamName: state.teams.find(team => team.id === state.teamId)?.name ?? 'Token default scope',
-      projectId: state.projectId, projectName: state.projects.value.find(project => project.id === state.projectId)?.name ?? 'All projects', size: medium ? 'medium' : 'small',
-    };
+    const settings = settingsFor(state, medium);
     try {
       const info = configuration?.widgetInfo;
       if (info || editing) {
@@ -126,9 +132,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
   }
   async function place() {
     if (state.kind !== 'connected' || state.projects.kind !== 'ready') return;
-    const settings: WidgetSettings = { service: 'vercel', environment: 'production', connectionId: state.connectionId, teamId: state.teamId,
-      teamName: state.teams.find(team => team.id === state.teamId)?.name ?? 'Token default scope', projectId: state.projectId,
-      projectName: state.projects.value.find(project => project.id === state.projectId)?.name ?? 'All projects', size: medium ? 'medium' : 'small' };
+    const settings = settingsFor(state, medium);
     try {
       const accepted = await widgetBridge.pin(medium ? 'VercelMedium' : 'VercelSmall', JSON.stringify(settings));
       setFeedback(accepted ? 'Confirm placement in Android. Only confirmed widgets appear in the wallet.' : 'This launcher needs the home-screen widget picker. Choose Moss, then Vercel.');
@@ -188,7 +192,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
               <Button label="Remove saved connection" onPress={() => setDialog('disconnect')} />
             </> : <><ActivityIndicator accessibilityLabel={state.kind === 'restoring' ? 'Restoring connection' : state.kind === 'connecting' ? 'Connecting Vercel' : 'Removing connection'} color={colors.forest} /><Text accessibilityLiveRegion="polite" style={s.body}>{state.kind === 'restoring' ? 'Restoring connection…' : state.kind === 'connecting' ? 'Checking account access…' : 'Removing local credentials…'}</Text></>}
           {editing && <>
-            {state.kind === 'connected' && editing.connectionId !== state.connectionId && <><Text style={s.error}>This widget used a disconnected account.</Text><Button quiet label="Use connected account" onPress={() => setEditing({ ...editing, connectionId: state.connectionId, teamId: state.teamId, projectId: null })} /></>}
+            {state.kind === 'connected' && editing.connectionId !== state.connectionId && <><Text style={s.error}>Choose an account for this widget.</Text><Button quiet label="Use connected account" onPress={() => setEditing({ ...editing, connectionId: state.connectionId, teamId: state.teamId, projectId: null })} /></>}
             {!configuration && <Button quiet label="Remove saved widget" onPress={() => setDialog('remove')} />}
           </>}
           <Button quiet label="Cancel" disabled={saving} onPress={cancelSetup} />
@@ -208,12 +212,12 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
         {dialog === 'disconnect' && <><Text accessibilityRole="header" style={s.title}>Disconnect Vercel?</Text><Text style={s.body}>The local credential and fetched data are removed. This does not revoke the token with Vercel.</Text><Button label="Disconnect account" onPress={() => { setToken(''); setDialog(null); void connection.disconnect().then(() => redrawWidgets()).catch(() => setFeedback('Widget data could not be cleared. Reopen Moss.')); }} /></>}
         {state.kind === 'connected' && dialog === 'teams' && <>
           <Text accessibilityRole="header" style={s.title}>Account or team</Text>
-          <Button quiet selected={state.teamId === null} label="Token default scope" onPress={() => { setDialog(null); void connection.selectTeam(null); }} />
-          {state.teams.map(team => <Button key={team.id} quiet selected={team.id === state.teamId} label={team.name} onPress={() => { setDialog(null); void connection.selectTeam(team.id); }} />)}
+          <Button quiet selected={state.teamId === null} label="Token default scope" onPress={() => { setDialog(null); void connection.selectTeam(null).then(() => setDraftReady(true)); }} />
+          {state.teams.map(team => <Button key={team.id} quiet selected={team.id === state.teamId} label={team.name} onPress={() => { setDialog(null); void connection.selectTeam(team.id).then(() => setDraftReady(true)); }} />)}
         </>}
         {state.kind === 'connected' && state.projects.kind === 'ready' && dialog === 'projects' && <>
-          <Text accessibilityRole="header" style={s.title}>Project scope</Text><Button quiet selected={state.projectId === null} label="All projects" onPress={() => { setDialog(null); void connection.selectProject(null); }} />
-          {state.projects.value.map(project => <Button key={project.id} quiet selected={project.id === state.projectId} label={project.name} onPress={() => { setDialog(null); void connection.selectProject(project.id); }} />)}
+          <Text accessibilityRole="header" style={s.title}>Project scope</Text><Button quiet selected={state.projectId === null} label="All projects" onPress={() => { setDialog(null); void connection.selectProject(null).then(() => setDraftReady(true)); }} />
+          {state.projects.value.map(project => <Button key={project.id} quiet selected={project.id === state.projectId} label={project.name} onPress={() => { setDialog(null); void connection.selectProject(project.id).then(() => setDraftReady(true)); }} />)}
         </>}
         <Button quiet label={dialog === 'disconnect' ? 'Keep connection' : 'Close'} onPress={() => setDialog(null)} />
       </ScrollView></View></View>
