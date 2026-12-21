@@ -92,7 +92,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
   }, []);
   useEffect(() => {
     void readWallet().then(setWallet).catch(() => setFeedback('Saved widgets could not be loaded.'));
-    if (configuration) void instances.get(configuration.widgetInfo.widgetId).then(item => { setEditing(item); setDraftReady(!item); }).catch(() => setFeedback('Saved configuration could not be read.'));
+    if (configuration) void instances.get(configuration.widgetInfo.widgetId).then(item => { setEditing(item); setMedium(item ? item.size === 'medium' : configuration.widgetInfo.widgetName === 'VercelMedium'); setDraftReady(!item); }).catch(() => setFeedback('Saved configuration could not be read.'));
     const handleUrl = (url: string) => { const match = /^moss:\/\/widget\/(\d+)$/.exec(url); if (match) void edit(Number(match[1])); };
     void Linking.getInitialURL().then(url => { if (url) handleUrl(url); });
     const links = Linking.addEventListener('url', event => handleUrl(event.url));

@@ -39,6 +39,7 @@ export default {
   userInterfaceStyle: 'automatic',
   android: {
     package: 'me.jeraldpascual.moss',
+    versionCode: 2,
     allowBackup: false,
     adaptiveIcon: {
       foregroundImage: './assets/branding/moss-foreground.png',
