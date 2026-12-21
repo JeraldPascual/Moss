@@ -29,6 +29,7 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
+    "notices": "bun scripts/generate-notices.ts",
     "start": "expo start --dev-client",
     "android": "expo run:android --device",
     "prebuild": "expo prebuild --platform android --no-install",

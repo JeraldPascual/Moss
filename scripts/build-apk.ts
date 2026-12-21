@@ -16,6 +16,7 @@ function run(command: string[], cwd = projectRoot) {
   if (result.exitCode !== 0) process.exit(result.exitCode);
 }
 
+run(['bun', 'run', 'notices']);
 run(['bun', 'run', 'prebuild']);
 
 const licenseDirectory = join(projectRoot, 'android/app/src/main/assets/licenses');
