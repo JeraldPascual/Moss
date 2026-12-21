@@ -39,7 +39,7 @@ const messages = {
 } satisfies Record<Failure, string>;
 
 export class VercelError extends Error {
-  constructor(readonly kind: Failure) { super(messages[kind]); }
+  constructor(readonly kind: Failure, readonly retryAfterMs: number | null = null) { super(messages[kind]); }
 }
 
 export function createVercelApi(transport: Transport = fetch) {
@@ -59,7 +59,12 @@ export function createVercelApi(transport: Transport = fetch) {
       if (!response.ok) {
         if (response.status === 401) throw new VercelError('authentication');
         if (response.status === 403 || response.status === 404) throw new VercelError('permission');
-        if (response.status === 429) throw new VercelError('rate-limit');
+        if (response.status === 429) {
+          const retry = response.headers.get('retry-after');
+          const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000;
+          const delay = retry ? (/^\d+$/.test(retry) ? Number(retry) * 1000 : Date.parse(retry) - Date.now()) : reset - Date.now();
+          throw new VercelError('rate-limit', Number.isFinite(delay) && delay > 0 ? delay : 60 * 60 * 1000);
+        }
         throw new VercelError('server');
       }
       try { return await response.json(); }

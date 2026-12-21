@@ -1,9 +1,9 @@
 import { FlexWidget, TextWidget } from 'react-native-android-widget';
 import { colors, fonts } from '../theme';
-import type { Deployment } from '../vercel/api';
+import type { WidgetData } from './data';
+export type { WidgetData } from './data';
 import type { WidgetSettings } from '../instances/repository';
 
-export type WidgetData = { items: Deployment[]; updatedAt: number | null; message: string | null; disconnected: boolean };
 const labels: Record<string, string> = { READY: 'Ready', ERROR: 'Error', BUILDING: 'Building', QUEUED: 'Queued', INITIALIZING: 'Starting', CANCELED: 'Cancelled', BLOCKED: 'Blocked' };
 export const deploymentStateLabel = (state: string) => labels[state] ?? 'Unknown state';
 export function VercelWidget({ settings, data, width, height, fontScale, widgetId = 0 }: {

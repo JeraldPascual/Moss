@@ -34,6 +34,21 @@ public final class MossWidgetsModule extends ReactContextBaseJavaModule {
       promise.resolve(result);
     }
   }
+  @ReactMethod public void revoke(String connectionId, Promise promise) {
+    synchronized (WidgetStore.LOCK) {
+      android.content.SharedPreferences prefs = WidgetStore.prefs(getReactApplicationContext());
+      android.content.SharedPreferences.Editor editor = prefs.edit().putString("revoked:" + connectionId, "true");
+      for (String key : prefs.getAll().keySet()) if (key.startsWith("cache:" + connectionId + ":") || key.equals("cooldown:" + connectionId)) editor.remove(key);
+      if (editor.commit()) promise.resolve(null); else promise.reject("STORE", "Cached access could not be removed.");
+    }
+  }
+  @ReactMethod public void writeIfActive(String key, String value, String connectionId, Promise promise) {
+    synchronized (WidgetStore.LOCK) {
+      android.content.SharedPreferences prefs = WidgetStore.prefs(getReactApplicationContext());
+      if (prefs.contains("revoked:" + connectionId)) { promise.resolve(false); return; }
+      if (prefs.edit().putString(key, value).commit()) promise.resolve(true); else promise.reject("STORE", "Cached data could not be saved.");
+    }
+  }
   @ReactMethod public void pin(String providerName, String settings, Promise promise) {
     if (!providerName.equals("VercelSmall") && !providerName.equals("VercelMedium")) { promise.reject("PROVIDER", "Unknown widget."); return; }
     if (Build.VERSION.SDK_INT < 26) { promise.resolve(false); return; }

@@ -24,7 +24,7 @@ const widgets = {
       minWidth: '110dp', minHeight: '110dp',
       targetCellWidth: name === 'VercelSmall' ? 2 : 4, targetCellHeight: 2,
       resizeMode: 'horizontal|vertical', widgetFeatures: 'reconfigurable',
-      updatePeriodMillis: 0,
+      updatePeriodMillis: 30 * 60 * 1000,
     })),
   ],
 } satisfies WithAndroidWidgetsParams;

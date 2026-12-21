@@ -5,6 +5,8 @@ export interface WidgetBridge extends TurboModule {
   put(key: string, value: string): Promise<void>;
   remove(key: string): Promise<void>;
   keys(prefix: string): Promise<string[]>;
+  revoke(connectionId: string): Promise<void>;
+  writeIfActive(key: string, value: string, connectionId: string): Promise<boolean>;
   pin(provider: string, settings: string): Promise<boolean>;
 }
 export const widgetBridge = TurboModuleRegistry.getEnforcing<WidgetBridge>('MossWidgets');
