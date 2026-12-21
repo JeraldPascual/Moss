@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'bun';
 import packageInfo from '../package.json';
+import appConfig from '../app.config';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const jdkDirectory = process.env.JAVA_HOME;
@@ -49,6 +50,6 @@ run(
 
 const outputDirectory = join(projectRoot, '.scratch/builds');
 await mkdir(outputDirectory, { recursive: true });
-const outputFile = join(outputDirectory, `moss-${packageInfo.version}-preview.apk`);
+const outputFile = join(outputDirectory, `moss-${packageInfo.version}-preview-${appConfig.android.versionCode}.apk`);
 await copyFile(join(androidDirectory, 'app/build/outputs/apk/release/app-release.apk'), outputFile);
 console.info(`APK: ${outputFile}`);

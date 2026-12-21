@@ -2,9 +2,7 @@ diff --git a/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java b/
 index df7e6a63f04000f08bd0260b8c059c62eefca764..4fa206f77916e838040fec8189d8f917521a209c 100644
 --- a/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
 +++ b/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
-@@ -210,6 +210,19 @@ public class RNWidget {
-     }
- 
+@@ -212,4 +212,17 @@ public class RNWidget {
      private void registerClickTask(int id, int clickableIndex, ClickableView clickableView, RemoteViews widgetView, Integer button, Rect padding) {
 +        if (clickableView != null && "OPEN_CONFIGURATION".equals(clickableView.getClickAction())) {
 +            android.appwidget.AppWidgetProviderInfo provider = AppWidgetManager.getInstance(appContext).getAppWidgetInfo(id);

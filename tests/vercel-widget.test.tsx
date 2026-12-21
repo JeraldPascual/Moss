@@ -48,3 +48,9 @@ test('the real widget serializer accepts the layered renderer and controls', asy
   const widget = VercelWidget({ settings, data: { items, updatedAt: null, message: null, disconnected: false }, width: 320, height: 520, fontScale: 1, widgetId: 42 });
   expect(() => buildWidgetTree(widget)).not.toThrow();
 });
+
+test('expanded history reserves scaled row height for larger Android text', () => {
+  const layout = widgetLayout({ width: 640, height: 900, fontScale: 2 });
+  expect(layout.rowHeight).toBeGreaterThanOrEqual(96);
+  expect(layout.rows * layout.rowHeight + 116 * 2).toBeLessThanOrEqual(900);
+});

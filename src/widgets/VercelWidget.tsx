@@ -8,7 +8,7 @@ export const deploymentStateLabel = (state: string) => labels[state] ?? 'Unknown
 export function widgetLayout({ width, height, fontScale }: { width: number; height: number; fontScale: number }) {
   const effectiveHeight = height / Math.max(1, fontScale);
   const medium = width / Math.max(1, fontScale) >= 250 && effectiveHeight >= 164;
-  return { medium, minimal: !medium && effectiveHeight < 170, hideProject: effectiveHeight < 50, rows: medium ? Math.max(0, Math.min(10, Math.floor((effectiveHeight - 116) / 48))) : 0 };
+  return { medium, rowHeight: Math.ceil(48 * Math.max(1, fontScale)), minimal: !medium && effectiveHeight < 170, hideProject: effectiveHeight < 50, rows: medium ? Math.max(0, Math.min(10, Math.floor((effectiveHeight - 116) / 48))) : 0 };
 }
 export function VercelWidget({ settings, data, width, height, fontScale, widgetId = 0, surface = 'launcher' }: {
   settings: WidgetSettings; data: WidgetData; width: number; height: number; fontScale: number; widgetId?: number; surface?: 'launcher' | 'preview' | 'wallet';
@@ -36,7 +36,7 @@ export function VercelWidget({ settings, data, width, height, fontScale, widgetI
       </FlexWidget>
       <TextWidget text={state} maxLines={1} truncate="END" style={{ fontFamily: fonts.title, fontSize: layout.minimal ? 14 : 22, color: latest?.state === 'ERROR' ? '#FFBFB2' : colors.lime }} />
     </FlexWidget>
-    {data.items.slice(0, layout.rows).map(item => <FlexWidget key={item.id} {...action(item.dashboardUrl)} style={{ width: 'match_parent', flexDirection: 'row', justifyContent: 'space-between', height: 48, borderTopWidth: 2, borderColor: '#C7D6C755', paddingTop: 3 }}>
+    {data.items.slice(0, layout.rows).map(item => <FlexWidget key={item.id} {...action(item.dashboardUrl)} style={{ width: 'match_parent', flexDirection: 'row', justifyContent: 'space-between', height: layout.rowHeight, borderTopWidth: 2, borderColor: '#C7D6C755', paddingTop: 3 }}>
       <FlexWidget style={{ flex: 1 }}><TextWidget text={item.projectName} maxLines={2} truncate="END" style={{ color: colors.paper, fontFamily: fonts.title, fontSize: 11 }} /><TextWidget text="Production" maxLines={1} style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 9 }} /></FlexWidget>
       <FlexWidget style={{ alignItems: 'flex-end' }}><TextWidget text={deploymentStateLabel(item.state)} maxLines={1} style={{ color: item.state === 'ERROR' ? '#FFBFB2' : colors.lime, fontFamily: fonts.title, fontSize: 11 }} /><TextWidget text={new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} maxLines={1} style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 9 }} /></FlexWidget>
     </FlexWidget>)}
