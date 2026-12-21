@@ -4,10 +4,10 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** in-progress; code checks pass, native installation and phone acceptance blocked by missing Android SDK and no connected device.
 
-- [ ] Select an Android widget integration with per-instance configuration support and record the choice.
+- [x] Select an Android widget integration with per-instance configuration support and record the choice.
 - [ ] The Android development build launches on the physical phone and a labeled sample widget can be added from the picker.
-- [ ] The catalog preserves Moss colors and distinguishes the sample from live data; planned integrations cannot be connected.
-- [ ] Document reproducible setup/build commands and establish typecheck, lint, and relevant automated checks.
+- [x] The catalog preserves Moss colors and distinguishes the sample from live data; planned integrations cannot be connected. Source reviewed; device visual verification remains pending.
+- [x] Document reproducible setup/build commands and establish typecheck, lint, and relevant automated checks.
 - [ ] Verify widget addition and resizing on the physical phone through scrcpy; record any unavailable coverage.

@@ -13,5 +13,8 @@ Start with a labeled sample rendered from the same widget component used by the 
 ## Current delivery state
 
 - Tickets approved by the owner; implementation authorized.
-- Initial folder has no remote or application. Establish a local signed baseline and feature branch before runtime changes.
+- A signed planning baseline exists on local `main`; runtime work is on `feat/android-widget-foundation`. No remote is configured.
+- Selected `react-native-android-widget` with its Expo config plugin: it exposes per-instance Android IDs, configuration-screen registration, resize events, and headless task handling. Native compatibility still requires an APK build and phone acceptance.
+- Bun is the package manager, per the owner's instruction. Keep its text lockfile and use frozen installs in CI.
+- Ticket 01 code and source review are implemented; physical acceptance is pending. The remaining tickets retain their declared blockers and are not marked complete.
 - Phone installation, Android build tooling, and GitHub verification require observed evidence; missing tools or access must be reported.

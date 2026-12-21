@@ -8,6 +8,8 @@
 
 ## GitHub delivery
 
+- Use Bun for dependency installation and project scripts. Commit `bun.lock` as the single package-manager lockfile; retain Node for Expo tooling that requires it.
+
 - Use one focused, short-lived branch per independently reviewable feature or fix: `feat/<description>`, `fix/<description>`, or `docs/<description>`.
 - Branch from updated `main`. Make any dependency on an unmerged branch explicit. Keep direct pushes to `main` out of the workflow.
 - Stage explicit task paths and use scoped Conventional Commit subjects. Sign every commit with the existing signing identity; never fall back to unsigned commits. Verify the signature locally and confirm GitHub reports Verified after pushing, or report the verification gap.
