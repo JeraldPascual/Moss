@@ -29,6 +29,7 @@ export const s = StyleSheet.create({
   brand: { fontFamily: fonts.display, fontSize: 32, color: colors.forest },
   heading: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38, color: colors.forest, marginTop: 8 },
   title: { fontFamily: fonts.title, fontSize: 20, color: colors.forest },
+  historyName: { fontFamily: fonts.title, fontSize: 16, color: colors.forest, flexShrink: 1 },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.muted },
   note: { fontFamily: fonts.body, fontSize: 13, lineHeight: 20, color: colors.muted },
   error: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: '#873B28' },
@@ -43,6 +44,5 @@ export const s = StyleSheet.create({
   dialogContent: { gap: 16 },
   services: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around', gap: 16 },
   service: { width: '44%', minHeight: 112, padding: 8, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  serviceName: { fontFamily: fonts.title, fontSize: 15, color: colors.forest, textAlign: 'center' },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.outline, paddingVertical: 12, gap: 8 },
 });

@@ -3,6 +3,8 @@ import { colors, fonts } from '../theme';
 import type { Deployment } from '../vercel/api';
 
 const labels: Record<string, string> = { READY: 'Ready', BUILDING: 'Building', ERROR: 'Error', QUEUED: 'Queued', INITIALIZING: 'Starting', CANCELED: 'Cancelled', BLOCKED: 'Blocked' };
+export const deploymentStateLabel = (state: string) => labels[state] ?? 'Unknown state';
+
 export function DeploymentPreview({ items, medium, allProjects }: { items: Deployment[]; medium: boolean; allProjects: boolean }) {
   const latest = items[0];
   return <View style={[styles.card, !medium && styles.small]} accessibilityLabel="Live production deployment preview">
@@ -10,13 +12,13 @@ export function DeploymentPreview({ items, medium, allProjects }: { items: Deplo
     {!latest ? <Text style={styles.name}>No production deployments</Text> : <>
       <View style={[styles.overview, !medium && styles.smallOverview]}>
         <View style={[styles.identity, !medium && styles.smallIdentity]}><Text style={styles.name}>{medium && allProjects ? 'All projects' : latest.projectName}</Text><Text style={styles.detail}>Production</Text></View>
-        <View style={[styles.status, !medium && styles.smallIdentity]}><Text style={styles.detail}>Latest</Text><Text style={[styles.state, latest.state === 'ERROR' && styles.error]}>{labels[latest.state] ?? 'Unknown state'}</Text><Text style={styles.detail}>{new Date(latest.createdAt).toLocaleString()}</Text></View>
+        <View style={[styles.status, !medium && styles.smallIdentity]}><Text style={styles.detail}>Latest</Text><Text style={[styles.state, latest.state === 'ERROR' && styles.error]}>{deploymentStateLabel(latest.state)}</Text><Text style={styles.detail}>{new Date(latest.createdAt).toLocaleString()}</Text></View>
       </View>
       {medium && <>
         <Text style={styles.description} numberOfLines={3}>{latest.description}</Text>
         {items.slice(0, 3).map(item => <View key={item.id} style={styles.history}>
           <View style={styles.identity}><Text style={styles.project}>{item.projectName}</Text><Text style={styles.detail}>Production</Text></View>
-          <View style={styles.status}><Text style={styles.project}>{labels[item.state] ?? 'Unknown state'}</Text><Text style={styles.detail}>{new Date(item.createdAt).toLocaleString()}</Text></View>
+          <View style={styles.status}><Text style={styles.project}>{deploymentStateLabel(item.state)}</Text><Text style={styles.detail}>{new Date(item.createdAt).toLocaleString()}</Text></View>
         </View>)}
       </>}
     </>}

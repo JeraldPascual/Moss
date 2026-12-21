@@ -5,7 +5,7 @@ import { ChubbyIcon } from '../components/ChubbyIcon';
 import { colors } from '../theme';
 import { createConnection, type Connected, type Connection } from '../vercel/connection';
 import { secureVault } from '../vercel/storage';
-import { DeploymentPreview } from './DeploymentPreview';
+import { DeploymentPreview, deploymentStateLabel } from './DeploymentPreview';
 import { InfoPage, type InfoRoute } from './InfoPage';
 import { Button, ReducedMotion, s } from './ui';
 
@@ -33,6 +33,14 @@ function ResourceSetup({ state, connection, medium, changeSize, choose }: {
     {state.deployments.kind === 'ready' && <>
       <DeploymentPreview items={state.deployments.value.items} medium={medium} allProjects={state.projectId === null} />
       <Text style={s.note}>Live production data. Latest state describes one deployment, not overall account health.</Text>
+      {state.deployments.value.items.length > 0 && <>
+        <Text accessibilityRole="header" style={s.title}>Deployment history</Text>
+        {state.deployments.value.items.map(item => <View key={item.id} style={s.divider}>
+          <View style={s.header}><Text style={s.historyName}>{item.projectName}</Text><Text style={s.historyName}>{deploymentStateLabel(item.state)}</Text></View>
+          <Text style={s.note}>Production</Text><Text style={s.body}>{item.description}</Text>
+          <Text style={s.note}>{new Date(item.createdAt).toLocaleString()}</Text>
+        </View>)}
+      </>}
       {state.deployments.value.next && <Button quiet label={state.loadingMore ? 'Loading more…' : 'Load more deployments'} disabled={state.loadingMore} onPress={() => { void connection.loadMore(); }} />}
     </>}
     {state.message && <Text accessibilityLiveRegion="polite" style={s.error}>{state.message}</Text>}
@@ -106,7 +114,7 @@ export function MossApp() {
       <View style={s.shade}><View style={s.dialog} accessibilityViewIsModal><ScrollView contentContainerStyle={s.dialogContent} keyboardShouldPersistTaps="handled">
         {dialog === 'services' && <>
           <Text accessibilityRole="header" style={s.title}>Add a widget</Text>
-          <View style={s.services}>{([{ name: 'Vercel', icon: 'vercel' }, { name: 'GitHub', icon: 'github' }, { name: 'GitHub Copilot', icon: 'copilot' }, { name: 'Reddit', icon: 'reddit' }] satisfies { name: string; icon: 'vercel' | 'github' | 'copilot' | 'reddit' }[]).map(service => <Pressable key={service.name} accessibilityRole="button" accessibilityLabel={service.name} accessibilityState={{ disabled: service.icon !== 'vercel' }} disabled={service.icon !== 'vercel'} onPress={openSetup} style={s.service}><ChubbyIcon name={service.icon} size={40} /><Text style={s.serviceName}>{service.name}</Text>{service.icon !== 'vercel' && <Text style={s.note}>Coming soon</Text>}</Pressable>)}</View>
+          <View style={s.services}>{([{ name: 'Vercel', icon: 'vercel' }, { name: 'GitHub', icon: 'github' }, { name: 'GitHub Copilot', icon: 'copilot' }, { name: 'Reddit', icon: 'reddit' }] satisfies { name: string; icon: 'vercel' | 'github' | 'copilot' | 'reddit' }[]).map(service => <Pressable key={service.name} accessibilityRole="button" accessibilityLabel={service.name} accessibilityHint={service.icon === 'vercel' ? 'Opens Vercel setup' : 'Coming soon'} accessibilityState={{ disabled: service.icon !== 'vercel' }} disabled={service.icon !== 'vercel'} onPress={openSetup} style={[s.service, service.icon !== 'vercel' && s.dim]}><ChubbyIcon name={service.icon} size={40} /></Pressable>)}</View>
         </>}
         {dialog === 'menu' && <><Text accessibilityRole="header" style={s.title}>About and help</Text><Button quiet label="Guide" onPress={() => page('guide')} /><Button quiet label="About" onPress={() => page('about')} /><Button quiet label="Privacy" onPress={() => page('privacy')} /><Button quiet label="Terms" onPress={() => page('terms')} /></>}
         {dialog === 'disconnect' && <><Text accessibilityRole="header" style={s.title}>Disconnect Vercel?</Text><Text style={s.body}>The local credential and fetched data are removed. This does not revoke the token with Vercel.</Text><Button label="Disconnect account" onPress={() => { setToken(''); setDialog(null); void connection.disconnect(); }} /></>}

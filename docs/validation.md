@@ -81,3 +81,17 @@ The owner approved the design baseline and accepted issue 01 without another bui
 ## Release acceptance matrix
 
 When a build is requested, record device/Android/launcher/build versions and verify: both add entry points; cancel/edit/remove isolation; small/medium resize; dashboard/configuration taps; long content and large text; icon/fonts/reduced motion; loading/empty/stale/offline/errors; background/process recreation; persistence; deduplicated fetching and authorization boundaries; disconnect/reconnect. Record untested cases, actual CI/commit-signature evidence, and fixed defects. Browser approval does not pass this matrix.
+
+
+## Issue 02 local implementation, 2026-12-22
+
+Branch `02/connect-vercel` depends on unmerged `feat/chubby-widget-catalog` at `1e99033`. Native screens now implement Add/service selection, secure Vercel setup, team/project selection, small/medium production-data previews and Guide/About/Privacy/Terms. Future integrations and live placement remain unavailable. The existing sample provider remains in the launcher picker.
+
+- Bun tests: 18 passed, 44 assertions. Provider responses are controlled test inputs. Coverage includes production/project filters, pagination, scoped-token discovery, restore, unique connection identities, failed secure deletion, late credential writes, account switches, revoked access and cancellation races.
+- TypeScript and ESLint passed. Expo dependency compatibility passed. Android JavaScript/Hermes export passed with 889 modules and three Nunito assets; this is not an APK or native runtime check.
+- SecureStore is configured with backup exclusions and Android backup disabled. Actual Android persistence, network access with a real token, font/layout/motion and launcher behavior require a requested build and device checks in 07.
+- No remote is configured. No PR, CI result, GitHub Verified status, release or new APK is available. Commits are signed and verified locally.
+
+Per-instance placement/configuration belongs to 03; durable provider cache and scheduling belong to 04. Selected project and size are session-only until 03. Disconnect clears public data and secure access; revocation remains a Vercel settings action.
+
+The two-axis review found an icon-only picker mismatch and fetched history hidden by the compact preview. Both were corrected: accessible icon-only choices remain disabled for planned services, and all fetched deployments appear in a separate setup history list. No account/scope or credential-lifetime defect was identified.

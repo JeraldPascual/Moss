@@ -5,9 +5,9 @@ Personal Android home-screen widgets built with React Native and Expo. Bun manag
 ## Current state
 
 - Issue 01 is complete: the earlier ARM64 sample APK passed owner-reported placement/resizing on a TECNO LI6 through scrcpy; the browser design was approved on 2026-12-22.
-- The approved browser screens are not yet fully implemented or device-verified in Expo. No new APK was requested. Native UI implementation belongs to 02/03; final device checks remain in 07.
-- Next: [02, Vercel connection and setup](docs/issues/02-connect-vercel-and-select-project.md), on focused `02/...` branches. Other integrations remain unavailable.
-- Current branch: `feat/chubby-widget-catalog`, stacked on unmerged `feat/android-widget-foundation`. No remote exists, so PR/CI/GitHub signature verification is unavailable.
+- Issue 02 implements the native shell/setup, secure Vercel connection, account/team and project selection, and production deployment previews. Source checks pass; real-token and revised native UI checks remain unverified. No new APK was built.
+- Next: [03, independent Vercel widgets](docs/issues/03-place-independent-small-vercel-widgets.md). Live placement is disabled until 03; other integrations remain unavailable.
+- Current branch: `02/connect-vercel`, stacked on unmerged `feat/chubby-widget-catalog` at `1e99033` (itself dependent on the Android foundation). No remote exists, so PR/CI/GitHub signature verification is unavailable.
 
 ## Work
 
@@ -22,6 +22,10 @@ bun test
 ~~~
 
 The [preview](http://127.0.0.1:4179/?view=catalog) uses sample data and resets on reload. APK builds happen only on request.
+
+## Local data
+
+Vercel credentials, a connection ID, and selected team use Android-backed SecureStore with backup disabled. Tokens never enter public UI state or widget configuration. Fetched provider data stays in memory; per-widget settings and durable caches belong to 03/04. Disconnect clears access and fetched data; provider token revocation remains in Vercel settings.
 
 ## Read only what the task needs
 
