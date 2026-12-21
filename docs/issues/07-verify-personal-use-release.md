@@ -8,6 +8,7 @@
 
 - [ ] Run typecheck, lint, relevant tests, and Android build; report actual results.
 - [ ] On the physical phone verify both add flows, cancellation, reconfiguration, resize, removal, taps, large text, and long content.
+- [ ] Verify the newly ported app UI, launcher icon, bundled fonts, and reduced-motion behavior. This was deferred from 01, not passed by browser approval.
 - [ ] Verify offline/stale/error recovery, process recreation, persistence, deduplication, and connection lifecycle.
 - [ ] Record Android/device/launcher/build versions, defects fixed, remaining limits, and any untested scenarios.
 - [ ] Verify latest GitHub checks and signed commit status if a remote exists; otherwise report unavailable remote verification.

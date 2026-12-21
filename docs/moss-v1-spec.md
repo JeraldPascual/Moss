@@ -1,6 +1,6 @@
 # Moss v1: personal Android deployment widgets
 
-Status: local specification draft synthesized from confirmed conversation decisions. Test boundaries await review. Issue tracker and triage configuration are unavailable; this draft has not been published or labeled ready-for-agent.
+Status: approved v1 scope. README records delivery status; the product definition owns current scope and DESIGN owns the approved visual baseline.
 
 ## Problem Statement
 
@@ -42,7 +42,7 @@ The companion app helps users preview, connect, configure, and add widgets. The 
 
 ## Implementation Decisions
 
-- React Native + Expo is the app stack. An installed development build includes the native Android capabilities required by home-screen widgets. The precise widget integration library or native module is not yet selected.
+- React Native + Expo is the app stack. An installed development build includes the native Android capabilities required by home-screen widgets. The selected integration is react-native-android-widget with its Expo config plugin.
 - The initial audience is personal use. Public distribution is outside this release.
 - Separate responsibilities cover the service catalog and widget definitions, connections and secure credentials, instance configuration, provider access and shared cache, and Android widget rendering/lifecycle. These are responsibility boundaries, not a commitment to separate packages or a plugin framework.
 - A widget definition describes data requirements, supported layouts, authentication, tap actions, refresh behavior, and loading/stale/empty/error presentation.
@@ -57,12 +57,12 @@ The companion app helps users preview, connect, configure, and add widgets. The 
 - Refresh cadence is not settled. Define it against verified Android scheduling limits and Vercel API limits before implementing scheduling; no real-time guarantee is implied.
 - Support app-initiated placement and Android picker configuration. Configuration cancellation must preserve existing instances.
 - Disconnect removes the locally stored credential. Treatment of affected cached content, widgets, and reconnection remains to be specified before connection lifecycle implementation.
-- Focused feature/fix branches, signed commits, PR delivery, current CI evidence, and neutral third-person published writing follow the repository rules. Android CI commands and tool versions must follow the selected stack.
+- Issue-prefixed focused branches, signed commits, PR delivery, current CI evidence, and neutral third-person published writing follow the repository rules. Android CI commands and tool versions must follow the selected stack.
 
 ## Testing Decisions
 
-- Proposed primary acceptance boundary: the installed Android app and actual launcher widget lifecycle, exercising configuration through visible rendered results. Confirm this boundary with the owner before marking the spec ready.
-- There is no application or existing test suite in this folder, so there is no prior test pattern to reuse.
+- Primary acceptance boundary: the installed Android app and actual launcher lifecycle. Use controlled provider responses for automated behavior checks; record device evidence separately from browser approval.
+- The Expo foundation and seven Bun widget checks exist; follow their observable-behavior testing boundary.
 - Automate observable behavior using controlled provider responses where possible: project selection, independent instances, deployment states, shared-resource fetching, failed refresh preservation, and authentication failure handling. Add focused provider/security tests only where app-level checks cannot reliably exercise a requirement.
 - Use the physical phone and scrcpy to validate adding through both entry points, cancellation, reconfiguration, small/medium resizing, removal isolation, browser/configuration taps, large text, long names, loading, empty, offline/stale, and error states.
 - Validate refresh and persistence across ordinary backgrounding and process recreation. Record actual Android, device, launcher, and build versions with results; scrcpy is a viewing/control tool, not a substitute for those checks.
@@ -81,6 +81,24 @@ The companion app helps users preview, connect, configure, and add widgets. The 
 
 - Later implementation order remains GitHub with a clearly chosen purpose, useful large layouts, then Copilot and Reddit after official API feasibility checks.
 - Candidate future widgets include Hardcover reading progress, Obsidian habits/checklists/notes, Google Tasks, GeoGuessr progress, LaunchpadPH activity, and portfolio availability/analytics. These are ideas, not confirmed API capabilities or release commitments.
-- Still open: exact device/Android support, widget integration choice, refresh/manual-refresh policy, full connection/disconnect/reconnect behavior, backup/restore treatment, exact design tokens, and Android build/release tooling. Resolve these before implementing the affected behavior.
+- Still open: provider contracts, token backup/revocation/reconnect details, refresh cadence, retention, and final release validation. Stack, widget library, visual baseline, and build tooling are settled; follow README and DESIGN for current decisions.
 - The original prompt referenced in the initial product definition is unavailable. Its unprovided requirements cannot be claimed as preserved or validated.
-- No repository remote, project issue tracker, or triage vocabulary has been configured here. Run `/setup-matt-pocock-skills` to establish the tracker workflow before publishing this specification with the `ready-for-agent` label.
+- No remote is configured. Approved local tickets are authoritative; report unavailable PR/CI/GitHub verification without blocking local work on tracker setup.
+
+## Personal integration candidates
+
+These are candidate ideas, not committed release scope or verified API capabilities.
+
+| Category | Apps and websites |
+| --- | --- |
+| Development | GitHub, GitHub Copilot, VS Code, Codex, Antigravity, Vercel |
+| AI | ChatGPT |
+| Notes and productivity | Obsidian, Google Tasks, Google Forms |
+| Communication | Discord, Google Meet, Facebook, Messenger, LinkedIn |
+| Reading and learning | Hardcover, AnkiDroid, YouTube, Reddit |
+| Gaming | Minecraft, GeoGuessr |
+| Domain management | Namecheap |
+| Payments | GCash, GoTyme |
+| Personal projects | LaunchpadPH, jeraldpascual.me, 2Agenda |
+
+Priority ideas beyond Vercel: GitHub contributions/notifications/PRs/issues; officially available Copilot usage; subreddit posts; Hardcover current books and reading progress; Obsidian habits/daily checklist/selected note; Google Tasks upcoming tasks; GeoGuessr rank/season progress; LaunchpadPH submissions/activity; portfolio availability/analytics. Access, privacy, and feasibility require investigation before commitment.

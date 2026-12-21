@@ -1,11 +1,11 @@
 # Ticket index
 
-Six active tickets cover v1. Existing numbers are preserved. No APK build is requested.
+Issue 01 is complete; five implementation/validation tickets remain. Existing numbers are preserved. No APK build is requested.
 
 | Ticket | Owns | Status / dependency |
 | --- | --- | --- |
-| [01](01-run-moss-and-place-sample-widget.md) | Foundation and visual approval | In progress; sample resizing passed, rounded leaf approved |
-| [02](02-connect-vercel-and-select-project.md) | Vercel API, secure connection lifecycle, project selection | Blocked by 01 |
+| [01](01-run-moss-and-place-sample-widget.md) | Foundation and visual approval | Complete, owner accepted 2026-12-22; new native checks deferred to 07 |
+| [02](02-connect-vercel-and-select-project.md) | Native shell/setup, Vercel API and secure connection lifecycle | Ready |
 | [03](03-place-independent-small-vercel-widgets.md) | Instance add/edit/cancel/remove and small rendering | Blocked by 02 |
 | [04](04-refresh-and-offline-data.md) | Shared fetch/cache, scheduling and offline recovery | Blocked by 03 |
 | [05](05-medium-deployment-history.md) | Medium history and dimension-based layouts | Blocked by 04 |

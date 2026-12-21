@@ -2,9 +2,11 @@
 
 **What to build:** Enter a Vercel token securely, choose an accessible project, and view real production deployment information in Moss.
 
-**Blocked by:** 01: Run Moss and place a sample widget.
+**Dependency:** 01, complete.
 
-**Status:** blocked by 01.
+**Status:** ready. No APK build is authorized by this status change.
+
+- [ ] Port the approved catalog shell, service picker, Guide/info pages, and combined connection/setup flow into Expo as needed for this slice. Browser demo globals are not production storage or authentication.
 
 - [ ] Verify official Vercel authentication, team/project scope, production filtering, pagination, and API response contracts.
 - [ ] Offer All projects within the selected account/team and token authorization scope, plus a specific-project filter. Verify both deployment queries; do not treat a latest deployment's state as account-wide health. [Official access-token documentation](https://vercel.com/docs/accounts/access-tokens) confirms scope-aware deployment listing.

@@ -73,3 +73,7 @@ Placement and removal now use modal dialogs over setup. The default placement di
 The browser catalog now shows configured widgets, Add, and an About and help menu. Add opens the centered service-icon picker directly; Get Started opens the optional Guide, which links to the same picker. Guide, About, Privacy, and Terms are available from the information menu. Policy text is visibly draft and separates planned release behavior from the current simulation.
 
 Browser checks passed for both service-selection entry points, Vercel selection opening connection/setup, Escape dismissing the picker, menu navigation, and Add bypassing onboarding. All four information pages and the icon picker showed no horizontal overflow at 200% text size; the picker icons have transparent surroundings and future services are disabled. Typecheck, lint, and seven existing widget tests passed. Service management, actual provider access, final policy approval, and native rendering remain pending. No APK was built.
+
+## Owner acceptance, 2026-12-22
+
+The owner approved the design baseline and accepted issue 01 without another build, relying on the earlier sample phone test. This closes foundation/design acceptance only. The browser app shell still needs porting into Expo in 02/03; revised native UI, icon/font/motion, and integrated launcher checks remain in 07. Issue 02 is ready. No new APK, phone run, CI result, or provider integration is implied.
