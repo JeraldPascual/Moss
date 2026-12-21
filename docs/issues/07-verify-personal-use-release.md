@@ -12,3 +12,4 @@
 - [ ] Record Android/device/launcher/build versions, defects fixed, remaining limits, and any untested scenarios.
 - [ ] Verify latest GitHub checks and signed commit status if a remote exists; otherwise report unavailable remote verification.
 - [ ] Keep future integrations visibly unavailable and all credentials/data local; do not publish a release without a request.
+- [ ] Check Guide/About and finalize Privacy/Terms against actual data handling, third-party practices, contact details, and licensing before any distribution.

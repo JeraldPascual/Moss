@@ -67,3 +67,9 @@ These results verify the browser demo, not the Android implementation. Ticket 01
 Browser checks confirmed exact right-edge alignment of service status/time, Production labels in small layouts and history, a plain Vercel heading, and no small-widget text overflow across six states at 200% text size. The separate service-icon view contains no sample projects, counts, or deployment activity. Muted leaf artwork occupies the empty wallet above Get Started.
 
 Placement and removal now use modal dialogs over setup. The default placement dialog matched the phone content area's horizontal and vertical center exactly. Removal exposed one pair of confirmation actions. Keyboard Escape and cancellation preserved instance counts; the large-text popup stayed within the viewport and had no horizontal overflow. Typecheck, lint, and seven existing widget tests passed. These are browser checks only; no APK was built.
+
+## Service picker and app information
+
+The browser catalog now shows configured widgets, Add, and an About and help menu. Add opens the centered service-icon picker directly; Get Started opens the optional Guide, which links to the same picker. Guide, About, Privacy, and Terms are available from the information menu. Policy text is visibly draft and separates planned release behavior from the current simulation.
+
+Browser checks passed for both service-selection entry points, Vercel selection opening connection/setup, Escape dismissing the picker, menu navigation, and Add bypassing onboarding. All four information pages and the icon picker showed no horizontal overflow at 200% text size; the picker icons have transparent surroundings and future services are disabled. Typecheck, lint, and seven existing widget tests passed. Service management, actual provider access, final policy approval, and native rendering remain pending. No APK was built.

@@ -97,20 +97,40 @@ function beginSetup(instance = null, source = 'app') {
 root.querySelector('#wallet-manage').addEventListener('click', () => {
   beginSetup(instances.find(item => item.id === selectedCard));
 });
-root.querySelector('#get-started').addEventListener('click', () => beginSetup());
+function showServicePicker() {
+  openPopup(root.querySelector('#service-picker'));
+}
+root.querySelector('#get-started').addEventListener('click', () => showView('guide'));
+root.querySelector('#guide-start').addEventListener('click', showServicePicker);
+root.querySelector('#catalog-add').addEventListener('click', showServicePicker);
+root.querySelector('#app-menu-toggle').addEventListener('click', () => openPopup(root.querySelector('#app-menu')));
+root.querySelector('#app-menu-close').addEventListener('click', () => root.querySelector('#app-menu').close());
+root.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => {
+  const menu = root.querySelector('#app-menu');
+  if (menu.open) menu.close();
+  showView(button.dataset.page);
+}));
+root.querySelector('#service-picker-close').addEventListener('click', () => root.querySelector('#service-picker').close());
+root.querySelector('#choose-vercel').addEventListener('click', () => {
+  root.querySelector('#service-picker').close();
+  beginSetup();
+});
 
 function showView(value) {
+  if (value === 'services') {
+    showView('catalog');
+    return showServicePicker();
+  }
   if (['configure', 'connections'].includes(value)) value = 'detail';
   viewPicker.value = value;
-  root.querySelector('.app-content').hidden = !['catalog', 'services'].includes(value);
+  root.querySelector('.app-content').hidden = value !== 'catalog';
   root.querySelector('.home-view').style.display = value === 'home' ? 'block' : 'none';
   root.querySelector('.concepts').style.display = value === 'concepts' ? 'block' : 'none';
   root.querySelectorAll('.flow-concept').forEach(view => {
     view.style.display = view.dataset.view === value ? 'block' : 'none';
   });
   screen.scrollTop = 0;
-  if (value === 'services') root.querySelector('.services-heading').scrollIntoView({ block: 'start' });
-  const heading = root.querySelector(value === 'catalog' ? '.app-content h1' : value === 'services' ? '.services-heading h2' : value === 'concepts' ? '.concepts h2' : `[data-view="${value}"] h2`);
+  const heading = root.querySelector(value === 'catalog' ? '.app-content h1' : value === 'concepts' ? '.concepts h2' : `[data-view="${value}"] h2`);
   if (heading) {
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
@@ -216,10 +236,6 @@ root.querySelector('#moss-preview-scale').addEventListener('change', event => {
   screen.style.setProperty('--text-scale', scale);
   screen.classList.toggle('compact', scale > 1);
 });
-root.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => {
-  if (button.dataset.open === 'detail') beginSetup();
-  else showView(button.dataset.open);
-}));
 root.querySelectorAll('[data-size]').forEach(button => button.addEventListener('click', () => {
   selectedSize = button.dataset.size;
   root.querySelectorAll('[data-size]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
@@ -413,7 +429,7 @@ root.querySelector('#demo-flow').addEventListener('change', event => {
 });
 render();
 const requestedView = new URLSearchParams(location.search).get('view');
-const initialView = ['configure', 'connections'].includes(requestedView) ? 'detail' : requestedView;
+const initialView = ['configure', 'connections'].includes(requestedView) ? 'detail' : requestedView === 'service-empty' ? 'services' : requestedView;
 if (initialView === 'placement') {
   pendingPlacement = { scope: projectPicker.value, size: selectedSize };
   showPlacement('prompt');
