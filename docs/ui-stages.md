@@ -14,7 +14,7 @@ These related design changes remain on the existing `feat/chubby-widget-catalog`
 | --- | --- | --- |
 | Catalog | Review widgets and find a service | Configured instances are full-size overlapping cards; selecting a card brings it to the front without resizing. Manage widget opens its setup. Service entries are widget-style previews with an inline Set up widget action; unsupported integrations keep a disabled Coming soon state. |
 | Service setup | Connect and configure a widget | One page for account access, project, size, preview, production scope, refresh/tap limits, and Add widget. Include token validation, loading, empty results, retry, and cancellation. Configuration is per instance; account disconnect has a shared effect. |
-| Launcher handoff | Place a widget | Request placement, explain fallback picker flow, distinguish opening the prompt from confirmed placement. Picker entry and cancellation remain test cases. |
+| Launcher handoff | Place a widget | A centered popup over setup previews the launcher prompt and fallback instructions. Opening it is distinct from confirmed placement. No separate placement page is required. Picker entry and cancellation remain test cases. |
 | Existing instance | Review or change its setup | Current account/resource, last update, stale/error status, refresh and configuration actions. Changes affect only this instance. |
 
 The initial route is Catalog → Vercel setup → Android placement. Service detail, connection, and configuration are combined on the setup page. A separate top-level Connections destination is unnecessary for v1. Existing-instance editing reuses setup with saved settings.
@@ -25,11 +25,11 @@ The browser preview's Flow control opens these starting scenarios. Actions are s
 
 | Area | Preview behavior |
 | --- | --- |
-| Empty catalog | Only a centered Get Started action occupies the empty wallet area. It opens setup. |
+| Empty catalog | A muted falling-leaf illustration sits above Get Started, centered as a group in the wallet area. The button opens setup. |
 | Connection | Read-only sample-token entry, connecting, invalid token, expired access, recovery, and disconnect confirmation. Disconnect affects all widgets using the account. Real credentials are not accepted. |
 | Configuration | Accessible scopes, loading projects, no projects, load error, retry, sizes, and cancel. Add/Save stays disabled without valid access and a ready project list. |
-| Existing widget | Manage loads that instance's saved scope/size. Save updates only it; cancel discards edits. Removal has confirmation and preserves other instances. The browser simulates removal; Android removal happens on the launcher. |
-| Placement | App and picker entry, pending confirmation, cancelled, failed/retry, picker fallback, and confirmed placement. No demo instance is created until confirmation. |
+| Existing widget | Manage loads that instance's saved scope/size. Save updates only it; cancel discards edits. Removal uses one centered confirmation popup and preserves other instances. The browser simulates removal; Android removal happens on the launcher. |
+| Placement | A centered popup handles app/picker entry, pending confirmation, cancellation, failure/retry, fallback, and confirmation. No demo instance is created until confirmation. |
 
 Connection and widget setup data remain separate: cancelling widget setup does not disconnect an already established account. Actual token storage, provider calls, launcher callbacks, and durable instance persistence belong to implementation tickets 02–04.
 

@@ -4,9 +4,9 @@ const viewPicker = root.querySelector('#moss-preview-view');
 const projectPicker = root.querySelector('#demo-project');
 const scenarioPicker = root.querySelector('#demo-scenario');
 const projects = [
-  { name: 'LaunchpadPH', domain: 'launchpadph.vercel.app', state: 'Ready', commit: 'Improve project submission form', age: '2 min ago', history: [{ state: 'Ready', age: '3 hours ago' }, { state: 'Error', age: 'Yesterday' }] },
-  { name: '2Agenda', domain: '2agenda.vercel.app', state: 'Building', commit: 'Add upcoming task reminders', age: '38 sec ago', history: [{ state: 'Ready', age: '1 hour ago' }, { state: 'Ready', age: 'Yesterday' }] },
-  { name: 'Portfolio', domain: 'jeraldpascual.me', state: 'Error', commit: 'Refresh featured projects', age: '5 min ago', history: [{ state: 'Ready', age: 'Yesterday' }, { state: 'Ready', age: '3 days ago' }] },
+  { name: 'LaunchpadPH', domain: 'launchpadph.vercel.app', environment: 'Production', state: 'Ready', commit: 'Improve project submission form', age: '2 min ago', history: [{ state: 'Ready', age: '3 hours ago' }, { state: 'Error', age: 'Yesterday' }] },
+  { name: '2Agenda', domain: '2agenda.vercel.app', environment: 'Production', state: 'Building', commit: 'Add upcoming task reminders', age: '38 sec ago', history: [{ state: 'Ready', age: '1 hour ago' }, { state: 'Ready', age: 'Yesterday' }] },
+  { name: 'Portfolio', domain: 'jeraldpascual.me', environment: 'Production', state: 'Error', commit: 'Refresh featured projects', age: '5 min ago', history: [{ state: 'Ready', age: 'Yesterday' }, { state: 'Ready', age: '3 days ago' }] },
 ];
 let connectionState = 'connected';
 let projectsState = 'ready';
@@ -19,6 +19,27 @@ let editingId = null;
 let placementSource = 'app';
 let pendingPlacement = null;
 let connectionTimer;
+
+function centerPopup(dialog) {
+  const bounds = screen.getBoundingClientRect();
+  dialog.style.left = `${bounds.left + bounds.width / 2}px`;
+  const centerY = bounds.top + bounds.height / 2;
+  dialog.style.top = `${centerY}px`;
+  dialog.style.width = `${Math.min(340, bounds.width - 32)}px`;
+  const visibleHeight = Math.max(120, 2 * Math.min(centerY - 16, window.innerHeight - centerY - 16));
+  dialog.style.maxHeight = `${Math.min(bounds.height - 48, visibleHeight)}px`;
+}
+
+function openPopup(dialog) {
+  centerPopup(dialog);
+  if (!dialog.open) dialog.showModal();
+}
+
+function recenterPopups() {
+  root.querySelectorAll('dialog[open]').forEach(centerPopup);
+}
+window.addEventListener('resize', recenterPopups);
+window.addEventListener('scroll', recenterPopups, { passive: true });
 
 function selectCard(id) {
   selectedCard = id;
@@ -66,7 +87,7 @@ function beginSetup(instance = null, source = 'app') {
   projectPicker.value = instance?.scope ?? 'All projects';
   selectedSize = instance?.size ?? 'small';
   projectsState = 'ready';
-  root.querySelector('#remove-confirm').hidden = true;
+  showRemoveConfirmation(false);
   root.querySelector('#disconnect-confirm').hidden = true;
   root.querySelector('#demo-save-feedback').textContent = '';
   render();
@@ -119,24 +140,26 @@ function render() {
   }
   root.querySelectorAll('[data-demo-widget]').forEach(widget => {
     widget.querySelector('[data-project]').textContent = allProjects && !widget.classList.contains('small') ? 'All projects' : project.name;
+    widget.querySelector('[data-environment]').textContent = project.environment;
     widget.querySelector('[data-state]').textContent = state;
     widget.querySelector('[data-context]').textContent = context;
     widget.querySelector('[data-age]').textContent = age;
     const provider = widget.querySelector('.provider');
-    if (provider) provider.textContent = allProjects ? 'Vercel, all projects' : 'Vercel production';
+    if (provider) provider.textContent = 'Vercel';
     widget.dataset.state = scenario === 'Stale' ? 'stale' : state.toLowerCase();
     const history = widget.querySelector('[data-history]');
     if (history) {
       history.replaceChildren();
       if (connected && projectsState === 'ready' && !['Loading', 'Empty'].includes(scenario)) {
         const entries = allProjects
-          ? [projects[1], projects[0], projects[2]].map((item, index) => ({ name: item.name, state: index === 0 ? state : item.state, age: scenario === 'Stale' ? ['2 hours ago', '3 hours ago', 'Yesterday'][index] : index === 0 ? age : item.age }))
-          : [{ name: project.name, state, age }, ...project.history.map(item => ({ name: project.name, ...item }))];
+          ? [projects[1], projects[0], projects[2]].map((item, index) => ({ name: item.name, environment: item.environment, state: index === 0 ? state : item.state, age: scenario === 'Stale' ? ['2 hours ago', '3 hours ago', 'Yesterday'][index] : index === 0 ? age : item.age }))
+          : [{ name: project.name, environment: project.environment, state, age }, ...project.history.map(item => ({ name: project.name, environment: project.environment, ...item }))];
         entries.forEach(entry => {
           const row = document.createElement('div');
           row.className = 'history-row';
-          row.innerHTML = '<span class="history-project"></span><span class="history-state"></span><span class="history-age"></span>';
+          row.innerHTML = '<span class="history-project-info"><span class="history-project"></span><span class="history-environment"></span></span><span class="history-result"><span class="history-state"></span><span class="history-age"></span></span>';
           row.querySelector('.history-project').textContent = entry.name;
+          row.querySelector('.history-environment').textContent = entry.environment;
           row.querySelector('.history-state').textContent = entry.state;
           row.querySelector('.history-age').textContent = entry.age;
           history.append(row);
@@ -249,15 +272,23 @@ root.querySelector('#cancel-setup').addEventListener('click', () => {
   showView('catalog');
 });
 root.querySelector('#remove-widget').addEventListener('click', () => {
-  root.querySelector('#remove-confirm').hidden = false;
+  showRemoveConfirmation(true);
 });
 root.querySelector('#cancel-remove').addEventListener('click', () => {
-  root.querySelector('#remove-confirm').hidden = true;
+  showRemoveConfirmation(false);
 });
+function showRemoveConfirmation(visible) {
+  const dialog = root.querySelector('#remove-confirm');
+  if (visible) {
+    openPopup(dialog);
+    root.querySelector('#cancel-remove').focus();
+  }
+  if (!visible && dialog.open) dialog.close();
+}
 root.querySelector('#confirm-remove').addEventListener('click', () => {
   instances = instances.filter(instance => instance.id !== editingId);
   editingId = null;
-  root.querySelector('#remove-confirm').hidden = true;
+  showRemoveConfirmation(false);
   render();
   showView('catalog');
 });
@@ -279,7 +310,6 @@ function showPlacement(status) {
     cancelled: ['Placement cancelled', 'No widget was added. Existing widgets keep their settings.'],
     fallback: ['Add from the widget picker', 'Touch and hold the home screen, choose Widgets, then Moss. This launcher does not support adding directly from the app.'],
     error: ['Placement could not open', 'Retry the launcher request or add Moss from the home-screen widget picker.'],
-    added: ['Widget added', 'Placement is confirmed in this browser demo. The new widget appears in the wallet.'],
   };
   root.querySelector('#placement-title').textContent = copy[status][0];
   root.querySelector('#placement-message').textContent = copy[status][1];
@@ -290,7 +320,10 @@ function showPlacement(status) {
   root.querySelector('#placement-retry').textContent = status === 'fallback' ? 'Continue through widget picker' : 'Retry placement';
   root.querySelector('#placement-retry').dataset.status = status;
   root.querySelector('#placement-done').hidden = status === 'prompt';
-  showView('placement');
+  const dialog = root.querySelector('#placement-dialog');
+  if (!dialog.open) showView('detail');
+  openPopup(dialog);
+  dialog.querySelector('button:not([hidden])')?.focus();
 }
 root.querySelector('#placement-confirm').addEventListener('click', () => {
   if (!pendingPlacement) return;
@@ -299,26 +332,50 @@ root.querySelector('#placement-confirm').addEventListener('click', () => {
   selectedCard = instance.id;
   pendingPlacement = null;
   render();
-  showPlacement('added');
+  root.querySelector('#placement-dialog').close();
+  showView('catalog');
 });
 root.querySelector('#placement-cancel').addEventListener('click', () => {
-  pendingPlacement = null;
-  showPlacement('cancelled');
+  cancelPlacement();
+  root.querySelector('#placement-dialog').close();
 });
 root.querySelector('#placement-retry').addEventListener('click', event => {
   if (event.currentTarget.dataset.status === 'fallback') {
+    root.querySelector('#placement-dialog').close();
     beginSetup(pendingPlacement, 'picker');
     pendingPlacement = null;
   } else showPlacement('prompt');
 });
+root.querySelector('#placement-done').addEventListener('click', () => {
+  root.querySelector('#placement-dialog').close();
+  showView('catalog');
+});
+function cancelPlacement() {
+  if (pendingPlacement) {
+    pendingPlacement = null;
+    root.querySelector('#demo-save-feedback').textContent = 'Placement cancelled. No widget was added.';
+  }
+}
+root.querySelector('#placement-dialog').addEventListener('cancel', cancelPlacement);
+root.querySelectorAll('.flow-popup').forEach(dialog => {
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    if (dialog.id === 'placement-dialog') cancelPlacement();
+    dialog.close();
+  });
+});
 root.querySelector('#demo-flow').addEventListener('change', event => {
   const flow = event.target.value;
   clearTimeout(connectionTimer);
+  root.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
   connectionState = 'connected';
   projectsState = 'ready';
   editingId = null;
   placementSource = 'app';
   pendingPlacement = null;
+  showRemoveConfirmation(false);
+  root.querySelector('#disconnect-confirm').hidden = true;
   if (flow === 'empty-catalog') {
     instances = [];
     connectionState = 'disconnected';
@@ -344,7 +401,7 @@ root.querySelector('#demo-flow').addEventListener('change', event => {
   else if (['edit', 'remove'].includes(flow)) {
     if (!instances.length) instances.push({ id: nextInstanceId++, scope: 'LaunchpadPH', size: 'small' });
     beginSetup(instances.find(instance => instance.id === selectedCard) || instances[0]);
-    root.querySelector('#remove-confirm').hidden = flow !== 'remove';
+    showRemoveConfirmation(flow === 'remove');
   } else if (flow.startsWith('placement-')) {
     pendingPlacement = { scope: projectPicker.value, size: selectedSize };
     placementSource = 'app';

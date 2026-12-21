@@ -61,3 +61,9 @@ The browser preview now includes a centered Get Started empty state, sample-toke
 - All 16 flow scenarios showed no horizontal overflow at 200% text size, with no page errors during the scenario check.
 
 These results verify the browser demo, not the Android implementation. Ticket 01 remains open for visual acceptance and the next requested phone build. No APK was built in this pass.
+
+## Metadata and popup refinement
+
+Browser checks confirmed exact right-edge alignment of service status/time, Production labels in small layouts and history, a plain Vercel heading, and no small-widget text overflow across six states at 200% text size. The separate service-icon view contains no sample projects, counts, or deployment activity. Muted leaf artwork occupies the empty wallet above Get Started.
+
+Placement and removal now use modal dialogs over setup. The default placement dialog matched the phone content area's horizontal and vertical center exactly. Removal exposed one pair of confirmation actions. Keyboard Escape and cancellation preserved instance counts; the large-text popup stayed within the viewport and had no horizontal overflow. Typecheck, lint, and seven existing widget tests passed. These are browser checks only; no APK was built.

@@ -20,6 +20,10 @@ The catalog uses full-size overlapping cards for configured widget instances. Se
 
 Medium Vercel layouts balance scope/project information against the latest deployment status, then use full-width rows with project names, right-aligned states, and separate times. Small layouts center the essential project/state information. Metadata uses layout, not em dashes. All projects remains scoped to the selected authorized account/team.
 
+Provider headings use only Vercel; scope remains in the main title. Environment labels sit beneath project names, including small widgets and history rows. The v1 samples show Production because preview deployments remain outside the current release. Status and time share a right-aligned group, and history dividers are visibly stronger. The empty wallet pairs Get Started with a static, grayed falling-leaf arrangement. A separate service-icon view contains names and availability/setup actions without sample account activity.
+
+Placement and removal confirmations appear as modal popups centered in the phone preview, with a dimmed backdrop, keyboard dismissal, and scrolling for large text. They do not add separate app pages. Actual Android placement remains controlled by the launcher.
+
 App identity uses the existing leaf enlarged to fill the icon canvas, with its two greens and forest vein. The owner approved the third, rounded variant. Maintain separate transparent adaptive foreground and solid forest launcher background; the launcher owns the actual mask. The rounded mark is the preferred composed logo, with no tiny leaf centered inside a second tile.
 
 Interaction feedback uses a 150 ms ease-out press to 0.96 scale, restoring on release. Reduced motion keeps static opacity feedback and skips scale. Future navigation should preserve continuity without delaying tasks. Static launcher widgets have no continuous animation.
