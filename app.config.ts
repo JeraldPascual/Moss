@@ -18,6 +18,14 @@ const widgets = {
       resizeMode: 'horizontal|vertical',
       updatePeriodMillis: 0,
     },
+    ...(['VercelSmall', 'VercelMedium'] satisfies string[]).map((name): WithAndroidWidgetsParams['widgets'][number] => ({
+      name, label: name === 'VercelSmall' ? 'Vercel small' : 'Vercel medium',
+      description: 'Production deployments from a selected Vercel scope.',
+      minWidth: '110dp', minHeight: '110dp',
+      targetCellWidth: name === 'VercelSmall' ? 2 : 4, targetCellHeight: 2,
+      resizeMode: 'horizontal|vertical', widgetFeatures: 'reconfigurable',
+      updatePeriodMillis: 0,
+    })),
   ],
 } satisfies WithAndroidWidgetsParams;
 
@@ -37,5 +45,5 @@ export default {
       backgroundColor: '#173E2C',
     },
   },
-  plugins: ['expo-dev-client', 'expo-font', ['expo-secure-store', { configureAndroidBackup: true }], ['react-native-android-widget', widgets]],
+  plugins: ['./plugins/with-moss-widgets.cjs', 'expo-dev-client', 'expo-font', ['expo-secure-store', { configureAndroidBackup: true }], ['react-native-android-widget', widgets]],
 } satisfies ExpoConfig;
