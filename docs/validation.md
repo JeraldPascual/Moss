@@ -49,3 +49,15 @@ The owner approved the rounded enlarged-leaf logo. The browser now combines serv
 Source typecheck, lint, and seven widget checks passed. Browser checks confirmed constant 230 px card heights during selection, scope selection, a cross-project deployment feed, disconnect disabling placement, and small-widget text staying within bounds across six states at 200% text size. Visible demo text contains no em dashes. These checks do not establish native rendering of the revised design. No APK was rebuilt.
 
 Vercel's official access-token documentation confirms deployment listing within the selected token/team scope. Actual provider integration and pagination remain ticket 02 work. All projects is now the default design scope, with a per-instance project filter; it is not an aggregate-health metric.
+
+## Setup and placement state review
+
+The browser preview now includes a centered Get Started empty state, sample-token connection states, project-loading/empty/error recovery, existing-instance edit/cancel/remove, and app/picker placement outcomes. No provider requests, real credentials, durable storage, or native placement are involved.
+
+- Typecheck, lint, seven existing widget checks, and diff whitespace checks passed.
+- Browser interaction checks passed for empty-wallet setup, successful sample-token connection, invalid-token recovery, cancelled disconnect, and confirmed disconnect clearing the sample field and disabling placement.
+- Editing cancellation preserved all instance settings; saving changed only the selected instance; cancelled removal preserved the wallet and confirmed removal removed only that instance.
+- Placement cancellation created no instance. Opening the prompt created no instance. Confirmation created exactly one. Project retry and picker fallback returned to usable configuration.
+- All 16 flow scenarios showed no horizontal overflow at 200% text size, with no page errors during the scenario check.
+
+These results verify the browser demo, not the Android implementation. Ticket 01 remains open for visual acceptance and the next requested phone build. No APK was built in this pass.

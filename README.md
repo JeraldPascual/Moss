@@ -43,6 +43,8 @@ On Windows, the build script keeps native intermediates in a short, checkout-spe
 
 Run `bun run preview:design` for the phone design preview at `http://127.0.0.1:4179/`. The [UI stages](docs/ui-stages.md) describe the combined service setup flow. Demo controls switch realistic project, deployment, and connection scenarios in memory; they do not connect services or place Android widgets. The [workspace map](docs/workspace.md) separates source, tickets, designs, and ignored local tooling.
 
+Use the preview's Flow control for empty-wallet, connection, project-list, edit/remove, and placement scenarios. Get Started opens setup; the sample-token controls demonstrate connection states. Changes reset on reload, and the token field accepts only supplied demo values.
+
 ## Validation limits
 
 Type checks, tests, JavaScript export, and native project generation do not establish a working APK or correct launcher rendering. Record an actual Android build and phone checks separately. No GitHub remote is configured initially, so local signed commits do not imply a pushed PR or passing GitHub Actions.

@@ -19,6 +19,20 @@ These related design changes remain on the existing `feat/chubby-widget-catalog`
 
 The initial route is Catalog → Vercel setup → Android placement. Service detail, connection, and configuration are combined on the setup page. A separate top-level Connections destination is unnecessary for v1. Existing-instance editing reuses setup with saved settings.
 
+## Review states
+
+The browser preview's Flow control opens these starting scenarios. Actions are simulated in memory; reloading resets the demo. This is design coverage, not provider or Android implementation acceptance.
+
+| Area | Preview behavior |
+| --- | --- |
+| Empty catalog | Only a centered Get Started action occupies the empty wallet area. It opens setup. |
+| Connection | Read-only sample-token entry, connecting, invalid token, expired access, recovery, and disconnect confirmation. Disconnect affects all widgets using the account. Real credentials are not accepted. |
+| Configuration | Accessible scopes, loading projects, no projects, load error, retry, sizes, and cancel. Add/Save stays disabled without valid access and a ready project list. |
+| Existing widget | Manage loads that instance's saved scope/size. Save updates only it; cancel discards edits. Removal has confirmation and preserves other instances. The browser simulates removal; Android removal happens on the launcher. |
+| Placement | App and picker entry, pending confirmation, cancelled, failed/retry, picker fallback, and confirmed placement. No demo instance is created until confirmation. |
+
+Connection and widget setup data remain separate: cancelling widget setup does not disconnect an already established account. Actual token storage, provider calls, launcher callbacks, and durable instance persistence belong to implementation tickets 02–04.
+
 A service is a platform such as Vercel. A connection is authorized access to one account on that service. A resource is a project within that account. Several independently configured widgets may share a connection and resource cache. Moss has no separate account/login or backend; the provider token goes in secure storage, while connection references, per-widget preferences, and cached results stay in a local database. The browser demo keeps sample selections in memory and collects no credentials.
 
 Vercel setup defaults to All projects in the selected authorized account/team scope. A project filter narrows an individual widget. Small shows the latest deployment and project; medium adds a feed with names on the left, statuses on the right, and separate timestamps. This replaces the earlier project-only requirement.
