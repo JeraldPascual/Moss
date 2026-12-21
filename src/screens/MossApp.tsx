@@ -9,7 +9,7 @@ import { Wallet } from './Wallet';
 import { ChubbyIcon } from '../components/ChubbyIcon';
 import { colors } from '../theme';
 import { createConnection, type Connected, type Connection } from '../vercel/connection';
-import { secureVault } from '../vercel/storage';
+import { onCredentialsChanged, secureVault } from '../vercel/storage';
 import { DeploymentPreview, deploymentStateLabel } from './DeploymentPreview';
 import { InfoPage, type InfoRoute } from './InfoPage';
 import { Button, ReducedMotion, s } from './ui';
@@ -138,7 +138,16 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
       setFeedback(accepted ? 'Confirm placement in Android. Only confirmed widgets appear in the wallet.' : 'This launcher needs the home-screen widget picker. Choose Moss, then Vercel.');
     } catch { setFeedback('Android could not open placement. Try the home-screen widget picker.'); }
   }
-  useEffect(() => { void connection.restore(); return () => connection.dispose(); }, [connection]);
+  useEffect(() => {
+    const unsubscribe = onCredentialsChanged(id => {
+      const current = connection.getSnapshot();
+      if (current.kind === 'connecting' || current.kind === 'disconnecting') return;
+      if (current.kind === 'connected' && current.connectionId === id) return;
+      void connection.restore();
+    });
+    void connection.restore();
+    return () => { unsubscribe(); connection.dispose(); };
+  }, [connection]);
   function cancelSetup() {
     if (saving) return;
     if (state.kind === 'connecting') void connection.disconnect();
