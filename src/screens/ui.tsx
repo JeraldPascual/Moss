@@ -1,10 +1,12 @@
 import { createContext, useContext, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts } from '../theme';
+import { ChubbyIcon } from '../components/ChubbyIcon';
 
 export const ReducedMotion = createContext(true);
-export function Button({ label, onPress, disabled = false, quiet = false, selected = false, expanded }: {
+export function Button({ label, onPress, disabled = false, quiet = false, selected = false, expanded, icon }: {
   label: string; onPress: () => void; disabled?: boolean; quiet?: boolean; selected?: boolean; expanded?: boolean;
+  icon?: Parameters<typeof ChubbyIcon>[0]['name'];
 }) {
   const reduced = useContext(ReducedMotion);
   const [scale] = useState(() => new Animated.Value(1));
@@ -16,7 +18,9 @@ export function Button({ label, onPress, disabled = false, quiet = false, select
     <Pressable accessibilityRole="button" accessibilityState={{ disabled, selected, expanded }} disabled={disabled}
       onPress={onPress} onPressIn={() => animate(true)} onPressOut={() => animate(false)}
       style={({ pressed }) => [s.button, quiet && s.quiet, (disabled || pressed) && s.dim]}>
-      <Text style={[s.buttonText, quiet && s.quietText]}>{label}</Text>
+      {icon
+        ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}><ChubbyIcon name={icon} size={26} /><Text style={[s.buttonText, quiet && s.quietText]}>{label}</Text></View>
+        : <Text style={[s.buttonText, quiet && s.quietText]}>{label}</Text>}
     </Pressable>
   </Animated.View>;
 }

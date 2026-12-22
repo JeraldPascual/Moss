@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createInstances, type Instance, type LocalStore } from '../src/instances/repository';
+import { widgetProviders } from '../src/instances/widget-types';
 function localStore(): LocalStore {
   const map = new Map<string, string>();
   return { get: async key => map.get(key) ?? null, put: async (key, value) => { map.set(key, value); }, remove: async key => { map.delete(key); }, keys: async prefix => [...map.keys()].filter(key => key.startsWith(prefix)) };
@@ -31,4 +32,9 @@ test('a tile without saved settings retains its Android ID through reconfigurati
   await repo.save({ ...target, connectionId: 'new-account', projectId: 'chosen' });
   expect(await repo.get(42)).toMatchObject({ widgetId: 42, projectId: 'chosen' });
   expect(await repo.editTarget(43, [])).toBeNull();
+});
+
+test('a large provider without saved settings gets a large independent instance', async () => {
+  const target = await createInstances(localStore()).editTarget(9, [{ widgetId: 9, widgetName: widgetProviders.large }]);
+  expect(target).toMatchObject({ widgetId: 9, provider: widgetProviders.large, size: 'large' });
 });

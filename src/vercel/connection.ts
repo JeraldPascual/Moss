@@ -116,7 +116,7 @@ export function createConnection({ vault, api = createVercelApi(), newId }: { va
     },
     async selectTeam(teamId: string | null) {
       if (snapshot.kind !== 'connected' || !credential) return;
-      if (teamId && !snapshot.teams.some(team => team.id === teamId)) return;
+      if (teamId && teamId !== snapshot.teamId && !snapshot.teams.some(team => team.id === teamId)) return;
       const current = snapshot;
       const value = { ...credential, teamId };
       const operation = begin();
@@ -124,12 +124,13 @@ export function createConnection({ vault, api = createVercelApi(), newId }: { va
       emit({ ...current, teamId, projectId: null, projects: { kind: 'loading' }, deployments: { kind: 'loading' }, loadingMore: false, message: null });
       try {
         const projects = await api.projects(value.token, teamId, operation.signal);
+        const [account, teams] = await Promise.all([api.account(value.token, operation.signal), api.teams(value.token, operation.signal)]);
         if (operation.id !== generation) return;
         writing = true;
         await persist(() => vault.write(value));
         if (operation.id !== generation) return;
         credential = value;
-        emit({ ...current, teamId, projectId: null, projects: { kind: 'ready', value: projects }, deployments: { kind: 'loading' }, loadingMore: false, message: null });
+        emit({ ...current, account, teams, teamId, projectId: null, projects: { kind: 'ready', value: projects }, deployments: { kind: 'loading' }, loadingMore: false, message: null });
         await deployments(null);
       } catch (error) {
         if (operation.id !== generation) return;

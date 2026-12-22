@@ -1,4 +1,5 @@
 import type { WidgetTaskHandlerProps } from 'react-native-android-widget';
+import { widgetProviders } from '../instances/widget-types';
 import { SampleWidget } from './SampleWidget';
 
 export async function widgetTaskHandler({
@@ -7,11 +8,12 @@ export async function widgetTaskHandler({
   renderWidget,
   clickAction,
 }: WidgetTaskHandlerProps) {
-  if (widgetInfo.widgetName === 'VercelSmall' || widgetInfo.widgetName === 'VercelMedium') {
+  if (Object.values(widgetProviders).some(name => name === widgetInfo.widgetName)) {
     const { instances } = await import('../instances/native');
     if (widgetAction === 'WIDGET_DELETED') { await instances.remove(widgetInfo.widgetId); return; }
     const { widgetElement, redrawWidgets } = await import('./runtime');
-    const element = await widgetElement(widgetInfo, widgetAction === 'WIDGET_CLICK' && clickAction === 'REFRESH');
+    const refresh = widgetAction === 'WIDGET_ADDED' || widgetAction === 'WIDGET_RESIZED' || widgetAction === 'WIDGET_CLICK' && clickAction === 'REFRESH';
+    const element = await widgetElement(widgetInfo, refresh);
     renderWidget(element);
     if (widgetAction === 'WIDGET_CLICK' && clickAction === 'REFRESH') await redrawWidgets();
     return;

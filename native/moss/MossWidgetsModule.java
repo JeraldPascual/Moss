@@ -50,7 +50,7 @@ public final class MossWidgetsModule extends ReactContextBaseJavaModule {
     }
   }
   @ReactMethod public void pin(String providerName, String settings, Promise promise) {
-    if (!providerName.equals("VercelSmall") && !providerName.equals("VercelMedium")) { promise.reject("PROVIDER", "Unknown widget."); return; }
+    if (!providerName.equals("VercelSmall") && !providerName.equals("VercelMedium") && !providerName.equals("VercelLarge")) { promise.reject("PROVIDER", "Unknown widget."); return; }
     if (Build.VERSION.SDK_INT < 26) { promise.resolve(false); return; }
     try {
       ReactApplicationContext context = getReactApplicationContext();

@@ -1,5 +1,6 @@
 import { getWidgetInfo, requestWidgetUpdateById, type WidgetInfo } from 'react-native-android-widget';
 import { instances, widgetBridge } from '../instances/native';
+import { widgetProviders } from '../instances/widget-types';
 import { secureVault } from '../vercel/storage';
 import { createWidgetData } from './data';
 import { VercelWidget, type WidgetData } from './VercelWidget';
@@ -19,8 +20,8 @@ export async function widgetElement(info: WidgetInfo, manual = false) {
   if (JSON.stringify(await instances.get(info.widgetId)) !== JSON.stringify(instance)) data = { items: [], updatedAt: null, message: 'Settings changed. Open Moss.', disconnected: true };
   return <VercelWidget settings={settings} data={data} width={info.width} height={info.height} fontScale={info.screenInfo.fontScale} widgetId={info.widgetId} />;
 }
-export async function redrawWidgets() {
-  for (const name of ['VercelSmall', 'VercelMedium']) {
-    for (const info of await getWidgetInfo(name)) await requestWidgetUpdateById({ widgetName: name, widgetId: info.widgetId, renderWidget: info => widgetElement(info) });
+export async function redrawWidgets(refreshWidgetId?: number) {
+  for (const name of Object.values(widgetProviders)) {
+    for (const info of await getWidgetInfo(name)) await requestWidgetUpdateById({ widgetName: name, widgetId: info.widgetId, renderWidget: info => widgetElement(info, info.widgetId === refreshWidgetId) });
   }
 }

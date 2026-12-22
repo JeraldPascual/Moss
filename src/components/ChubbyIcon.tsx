@@ -1,7 +1,7 @@
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { colors } from '../theme';
 
-type IconName = 'leaf' | 'plus' | 'shield' | 'vercel' | 'github' | 'copilot' | 'reddit' | 'menu';
+type IconName = 'leaf' | 'plus' | 'shield' | 'vercel' | 'github' | 'copilot' | 'reddit' | 'menu' | 'book' | 'info' | 'document';
 
 export function ChubbyIcon({ name, size = 32, color = colors.forest, muted = false }: {
   name: IconName;
@@ -18,6 +18,19 @@ export function ChubbyIcon({ name, size = 32, color = colors.forest, muted = fal
       </>}
       {name === 'plus' && <Path d="M16 7v18M7 16h18" stroke={color} strokeWidth="5" strokeLinecap="round" />}
       {name === 'menu' && <><Circle cx="16" cy="7" r="2.5" fill={color} /><Circle cx="16" cy="16" r="2.5" fill={color} /><Circle cx="16" cy="25" r="2.5" fill={color} /></>}
+      {name === 'book' && <>
+        <Path d="M16 8C12 5 7 5 3 7v19c5-2 9-2 13 1 4-3 8-3 13-1V7c-4-2-9-2-13 1Z" fill={color} />
+        <Path d="M16 8v19" stroke={colors.lime} strokeWidth="3.5" strokeLinecap="round" />
+      </>}
+      {name === 'info' && <>
+        <Circle cx="16" cy="16" r="13" fill={color} />
+        <Path d="M16 14v8" stroke={colors.paper} strokeWidth="3.5" strokeLinecap="round" />
+        <Circle cx="16" cy="9.5" r="2" fill={colors.paper} />
+      </>}
+      {name === 'document' && <>
+        <Path d="M7 3h12l7 7v19H7Z" fill={color} />
+        <Path d="M19 3v7h7M12 16h9M12 21h9M12 26h6" stroke={colors.paper} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </>}
       {name === 'shield' && <>
         <Path d="M16 3 27 7v9c0 7-7 11-11 13C12 27 5 23 5 16V7Z" fill={color} />
         <Path d="m11 16 4 4 7-8" stroke={colors.lime} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />

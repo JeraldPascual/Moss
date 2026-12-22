@@ -4,6 +4,10 @@ import { Children, isValidElement, type ReactNode } from 'react';
 
 // Native widgets run on Android; replace only that boundary for lifecycle dispatch checks.
 mock.module('react-native-android-widget', () => Object.fromEntries(['FlexWidget', 'TextWidget', 'OverlapWidget', 'SvgWidget'].map(name => [name, Object.assign(() => null, { __name__: name, convertProps: (props: unknown) => props })])));
+const widgetElement = mock(async () => null);
+const redrawWidgets = mock(async () => {});
+mock.module('../src/instances/native', () => ({ instances: { remove: mock(async () => {}) } }));
+mock.module('../src/widgets/runtime', () => ({ widgetElement, redrawWidgets }));
 
 const { widgetTaskHandler } = await import('../src/widgets/task-handler');
 const { SampleWidget } = await import('../src/widgets/SampleWidget');
@@ -69,4 +73,21 @@ describe('sample widget lifecycle', () => {
     await widgetTaskHandler(props);
     expect(props.renderWidget).not.toHaveBeenCalled();
   });
+});
+
+test.each(['WIDGET_ADDED', 'WIDGET_RESIZED'] satisfies WidgetTaskHandlerProps['widgetAction'][] )(
+  '%s refreshes cached data for Vercel widgets',
+  async (widgetAction) => {
+    const props = event({ widgetName: 'VercelMedium', widgetAction });
+    await widgetTaskHandler(props);
+    expect(widgetElement).toHaveBeenCalledWith(props.widgetInfo, true);
+    expect(props.renderWidget).toHaveBeenCalledTimes(1);
+  },
+);
+
+test('the large provider routes through the Vercel widget lifecycle', async () => {
+  const props = event({ widgetName: 'VercelLarge' });
+  await widgetTaskHandler(props);
+  expect(widgetElement).toHaveBeenCalledWith(props.widgetInfo, true);
+  expect(props.renderWidget).toHaveBeenCalledTimes(1);
 });

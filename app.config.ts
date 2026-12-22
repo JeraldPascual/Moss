@@ -1,6 +1,11 @@
 import type { ExpoConfig } from 'expo/config';
 import type { WithAndroidWidgetsParams } from 'react-native-android-widget';
 
+const vercelWidgetProviders = [
+  { size: 'small', name: 'VercelSmall' },
+  { size: 'medium', name: 'VercelMedium' },
+  { size: 'large', name: 'VercelLarge' },
+] as const;
 const widgets = {
   fonts: [
     './node_modules/@expo-google-fonts/nunito/600SemiBold/Nunito_600SemiBold.ttf',
@@ -18,11 +23,11 @@ const widgets = {
       resizeMode: 'horizontal|vertical',
       updatePeriodMillis: 0,
     },
-    ...(['VercelSmall', 'VercelMedium'] satisfies string[]).map((name): WithAndroidWidgetsParams['widgets'][number] => ({
-      name, label: name === 'VercelSmall' ? 'Vercel small' : 'Vercel medium',
+    ...vercelWidgetProviders.map(({ size, name }): WithAndroidWidgetsParams['widgets'][number] => ({
+      name, label: `Vercel ${size}`,
       description: 'Production deployments from a selected Vercel scope.',
-      minWidth: '110dp', minHeight: '110dp',
-      targetCellWidth: name === 'VercelSmall' ? 2 : 4, targetCellHeight: 2,
+      minWidth: size === 'large' ? '220dp' : '110dp', minHeight: size === 'large' ? '220dp' : '110dp',
+      targetCellWidth: size === 'small' ? 2 : 4, targetCellHeight: size === 'large' ? 4 : 2,
       resizeMode: 'horizontal|vertical', widgetFeatures: 'reconfigurable',
       updatePeriodMillis: 30 * 60 * 1000,
     })),
@@ -39,7 +44,7 @@ export default {
   userInterfaceStyle: 'automatic',
   android: {
     package: 'me.jeraldpascual.moss',
-    versionCode: 3,
+    versionCode: 7,
     allowBackup: false,
     adaptiveIcon: {
       foregroundImage: './assets/branding/moss-foreground.png',

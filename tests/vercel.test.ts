@@ -197,3 +197,13 @@ test('failed refresh retains a matching scope but never carries data into a diff
   await connection.selectTeam('team1');
   expect(connection.getSnapshot()).toMatchObject({ kind: 'connected', teamId: 'team1', projectId: null, projects: { kind: 'error' }, deployments: { kind: 'error' } });
 });
+
+test('a saved team can recover after offline discovery without reverting to default scope', async () => {
+  const vault = memoryVault();
+  const online = createConnection(vault, createVercelApi(provider()));
+  await online.restore(); await online.connect('t'); await online.selectTeam('team1');
+  let offline = true; const normal = provider();
+  const restored = createConnection(vault, createVercelApi((url, options) => offline ? Promise.reject(new Error('offline')) : normal(url, options)));
+  await restored.restore(); offline = false; await restored.selectTeam('team1');
+  expect(restored.getSnapshot()).toMatchObject({ kind: 'connected', teamId: 'team1', projects: { kind: 'ready' }, account: 'jerald' });
+});
