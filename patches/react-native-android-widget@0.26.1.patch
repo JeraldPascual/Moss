@@ -1,0 +1,22 @@
+diff --git a/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java b/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
+index df7e6a63f04000f08bd0260b8c059c62eefca764..4fa206f77916e838040fec8189d8f917521a209c 100644
+--- a/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
++++ b/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
+@@ -212,4 +212,17 @@ public class RNWidget {
+     private void registerClickTask(int id, int clickableIndex, ClickableView clickableView, RemoteViews widgetView, Integer button, Rect padding) {
++        if (clickableView != null && "OPEN_CONFIGURATION".equals(clickableView.getClickAction())) {
++            android.appwidget.AppWidgetProviderInfo provider = AppWidgetManager.getInstance(appContext).getAppWidgetInfo(id);
++            if (provider != null && provider.configure != null) {
++                Intent configure = new Intent().setComponent(provider.configure)
++                    .setData(Uri.parse("rnwidget-config://" + appContext.getPackageName() + "/" + widgetName + "/" + id))
++                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
++                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
++                PendingIntent action = PendingIntent.getActivity(appContext, id, configure,
++                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
++                widgetView.setOnClickPendingIntent(button, action);
++                return;
++            }
++        }
+         Intent intent = new Intent(appContext.getPackageName() + ".WIDGET_CLICK");
+         intent.setComponent(new ComponentName(appContext, RNWidgetUtil.getWidgetProviderClassName(appContext, widgetName)));
+         // PendingIntent matching ignores extras, so use stable data to distinguish each clickable

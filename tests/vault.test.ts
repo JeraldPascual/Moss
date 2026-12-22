@@ -1,0 +1,20 @@
+import { expect, test } from 'bun:test';
+import { createSecureVault } from '../src/vercel/vault';
+test('shared vault serializes writes across setup roots and rejects a revoked identity', async () => {
+  let raw: string | null = null;
+  let release: () => void = () => {};
+  const delayed = new Promise<void>(resolve => { release = resolve; });
+  const revoked = new Set<string>();
+  const events: (string | null)[] = [];
+  const storage = createSecureVault({ getItemAsync: async () => raw, setItemAsync: async (_key, value) => { await delayed; raw = value; }, deleteItemAsync: async () => { raw = null; } }, { get: async key => revoked.has(key) ? 'true' : null, keys: async () => [], remove: async () => {}, revoke: async id => { revoked.add(`revoked:${id}`); } });
+  storage.subscribe(id => { events.push(id); });
+  const identity = { id: 'a', token: 'secret', teamId: null };
+  const writing = storage.vault.write(identity);
+  const clearing = storage.vault.clear();
+  release(); await Promise.all([writing, clearing]);
+  expect(await storage.vault.read()).toBeNull();
+  await expect(storage.vault.write(identity)).rejects.toThrow('Connection removed');
+  expect(events).toEqual(['a', null]);
+  await storage.vault.write({ ...identity, id: 'b' });
+  expect((await storage.vault.read())?.id).toBe('b');
+});

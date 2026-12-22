@@ -1,29 +1,24 @@
 # Moss working rules
 
-## Context and specification
+## Context
 
-- Read [the product definition](docs/product-definition.md) before product or architecture work.
-- Complete the requested `/grill-me` interview and confirm shared understanding before implementing the specification. Run `/deslop` against an existing branch diff before the interview when requested; an empty folder has no diff to clean.
-- Inspect the working tree, branch, affected source, and current checks at the start of work. Preserve user edits.
+- Start with [README](README.md), git status/branch, affected source, and existing check results. Preserve user edits. Load only the relevant ticket and linked references; avoid rereading unrelated files or rerunning unchanged checks.
+- Use [README](README.md) for product scope. For UI work, read [DESIGN](DESIGN.md).
+- For new specifications, complete the requested grill-me interview before implementation. Run deslop on the existing branch diff first when requested; an empty folder has no diff.
 
-## GitHub delivery
+## Delivery
 
-- Use one focused, short-lived branch per independently reviewable feature or fix: `feat/<description>`, `fix/<description>`, or `docs/<description>`.
-- Branch from updated `main`. Make any dependency on an unmerged branch explicit. Keep direct pushes to `main` out of the workflow.
-- Stage explicit task paths and use scoped Conventional Commit subjects. Sign every commit with the existing signing identity; never fall back to unsigned commits. Verify the signature locally and confirm GitHub reports Verified after pushing, or report the verification gap.
-- Review the complete diff and run relevant local checks before pushing. Push the branch and open a PR targeting `main` for implementation work unless the user requests a local draft. Check for an existing PR first.
-- PR descriptions explain the problem, resulting behavior, validation, reversibility, and blast radius. Check current GitHub Actions results for the latest commit before reporting readiness. Merge and publish releases only when requested.
-- Configure Android CI after the stack and build workflow are settled. Use reproducible tool versions, minimal permissions, and relevant build, lint, and test checks. Existing neighboring web workflows supply delivery conventions, not Android build commands.
+- Use Bun and only `bun.lock`; retain Node where Expo requires it.
+- One focused branch per independently reviewable change, prefixed by its parent issue: `02/connect-vercel` or `02/fix-token-errors`. Group inseparable acceptance criteria. The current chubby design pass may remain on its existing branch.
+- Branch from updated main, or explicitly record an unmerged dependency. Never push directly to main.
+- Stage explicit paths and use scoped Conventional Commits. Sign every commit with the existing identity; never fall back to unsigned. Verify locally and check GitHub Verified after pushing, or report the gap.
+- Review the complete diff and run relevant checks before pushing. Reuse valid prior evidence when code is unchanged. Check for an existing PR, push/open a PR to main unless a local draft was requested, and check CI for its latest commit.
+- PRs explain problem, behavior, validation, reversibility, and blast radius. Configure Android CI with reproducible tools, minimal permissions, and relevant checks; neighboring web workflows supply conventions, not Android commands.
+- Merge, publish releases, and build APKs only when requested. Browser previews/source checks suffice for design review; never call them native validation.
 
-## Published writing
+## Product and writing
 
-- Write shipped UI, deployment announcements, release notes, and PR descriptions in neutral third person. Name Moss or the affected feature as the subject: "Moss now supports independent Vercel widgets."
-- Keep personal messages to the owner and conversational agent commentary out of published artifacts. Private chat may address the owner directly.
-- Report only observed checks and deployment status; distinguish local validation, CI, and published releases.
-
-## Product safeguards
-
-- Keep widget settings isolated by Android widget instance; share provider caches by account and resource while respecting authorization boundaries.
-- Keep credentials in platform-backed secure storage and out of source control, logs, previews, and widget-rendered data. Authentication, revocation, and backup behavior require explicit design.
-- Validate widget behavior on Android, including picker configuration, add/cancel, resize, multiple instances, loading, stale data, empty/error states, large text, and long content. Report emulator, launcher, and physical-device coverage accurately.
-- Preserve the forest, lime, warm off-white, and rounded visual direction. Exact tokens and any missing original-prompt requirements remain unresolved until supplied or agreed during specification.
+- Keep each Android widget's settings independent. Share caches/requests only within the same authorized connection, account/team, environment, and resource/filter scope.
+- Credentials use platform-backed secure storage; exclude them from source, logs, previews, instance settings, and rendered widgets. Design backup, revocation, and disconnect behavior before implementing authentication.
+- Report actual device, emulator, and launcher coverage. Distinguish local checks, CI, and releases.
+- Shipped UI, PRs, and release/deployment prose use neutral third person, naming Moss or the feature. Keep personal owner messages in private chat. Avoid em dashes; separate metadata with layout or sentences.

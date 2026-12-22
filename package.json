@@ -1,0 +1,47 @@
+{
+  "name": "moss",
+  "description": "Independent Android home-screen widgets for developer services.",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "bun@1.4.5",
+  "main": "index.ts",
+  "dependencies": {
+    "@expo-google-fonts/nunito": "^0.4.2",
+    "expo": "~58.1.4",
+    "expo-clipboard": "~58.0.4",
+    "expo-crypto": "~58.0.9",
+    "expo-dev-client": "~58.0.23",
+    "expo-font": "~58.0.12",
+    "expo-secure-store": "~58.0.4",
+    "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-android-widget": "^0.26.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "15.16.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "@types/react": "~19.3.0",
+    "eslint": "^9.39.0",
+    "eslint-config-expo": "^58.0.4",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "notices": "bun scripts/generate-notices.ts",
+    "start": "expo start --dev-client",
+    "android": "expo run:android --device",
+    "prebuild": "expo prebuild --platform android --no-install",
+    "build:apk": "bun scripts/build-apk.ts",
+    "preview:design": "bun scripts/preview-design.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "bun test",
+    "export:android": "expo export --platform android"
+  },
+  "patchedDependencies": {
+    "react-native-android-widget@0.26.1": "patches/react-native-android-widget@0.26.1.patch"
+  }
+}
