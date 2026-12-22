@@ -43,3 +43,7 @@ yarn-error.*
 # Local downloads, tooling, build outputs and logs.
 .scratch/
 .impeccable/review/
+.audit
+/design/
+/docs/
+/PRODUCT.md

@@ -3,7 +3,7 @@
 ## Context
 
 - Start with [README](README.md), git status/branch, affected source, and existing check results. Preserve user edits. Load only the relevant ticket and linked references; avoid rereading unrelated files or rerunning unchanged checks.
-- Read [product scope](docs/product-definition.md) before product/architecture work. For UI, read [DESIGN](DESIGN.md) and the relevant [UI stages](docs/ui-stages.md). Use the detailed specification only for unresolved requirements.
+- Use [README](README.md) for product scope. For UI work, read [DESIGN](DESIGN.md).
 - For new specifications, complete the requested grill-me interview before implementation. Run deslop on the existing branch diff first when requested; an empty folder has no diff.
 
 ## Delivery
@@ -20,5 +20,5 @@
 
 - Keep each Android widget's settings independent. Share caches/requests only within the same authorized connection, account/team, environment, and resource/filter scope.
 - Credentials use platform-backed secure storage; exclude them from source, logs, previews, instance settings, and rendered widgets. Design backup, revocation, and disconnect behavior before implementing authentication.
-- For Android acceptance, follow [07's device checks](docs/issues/07-verify-personal-use-release.md). Report actual device/emulator/launcher coverage and distinguish local checks, CI, and releases.
+- Report actual device, emulator, and launcher coverage. Distinguish local checks, CI, and releases.
 - Shipped UI, PRs, and release/deployment prose use neutral third person, naming Moss or the feature. Keep personal owner messages in private chat. Avoid em dashes; separate metadata with layout or sentences.

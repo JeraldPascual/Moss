@@ -1,11 +1,16 @@
 ## Summary
 
-Describe the problem and resulting behavior.
+<Show the key change with a small diagram, tree, call flow, or diff sketch.>
 
 ## Evidence
 
-List observed local checks, current CI results, and device/launcher coverage. State any missing validation.
+- **Before:** <previous behavior or failing check>
+  **After:** <new behavior or passing check>
 
 ## Merge Danger
 
-Describe reversibility, affected users or data, and any migration or credential implications.
+**Door:** <one-way or two-way>
+
+**Blast Radius:** <one-word scope>
+
+<Add rollback notes or affected areas when they help reviewers assess the change.>
