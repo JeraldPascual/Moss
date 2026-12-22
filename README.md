@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  Moss is an Android app for configurable developer-service home-screen widgets. Its first integration shows Vercel production deployments.
+  Android home-screen widgets for monitoring developer services.
 </p>
 
 ## Features
