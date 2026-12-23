@@ -117,11 +117,11 @@ export function VercelWidget({ settings, data, width, height, fontScale, widgetI
   const latestColor = latest?.status.color
     ?? (emptyBlock?.reason === 'offline' ? '#FFCE6B' : colors.lime);
 
-  const controls = <FlexWidget style={{ flexDirection: 'row', width: 128, height: 48 }}>
-    <FlexWidget {...configure} style={{ width: 64, height: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Configure this widget">
+  const controls = <FlexWidget style={{ flexDirection: 'row', width: 96, height: 48 }}>
+    <FlexWidget {...configure} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Configure this widget">
       <SvgWidget svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path fill="#D0EF7A" d="M7.1 1.5h3.8l.45 2.1a5.8 5.8 0 0 1 1.45.84l2.03-.6 1.9 3.3-1.6 1.45c.12.56.12 1.15 0 1.72l1.6 1.45-1.9 3.3-2.03-.6a5.8 5.8 0 0 1-1.45.84l-.45 2.1H7.1l-.45-2.1a5.8 5.8 0 0 1-1.45-.84l-2.03.6-1.9-3.3 1.6-1.45a5.8 5.8 0 0 1 0-1.72l-1.6-1.45 1.9-3.3 2.03.6a5.8 5.8 0 0 1 1.45-.84L7.1 1.5Z"/><circle cx="9" cy="9" r="2.25" fill="#173E2C"/></svg>' style={{ width: 20, height: 20 }} />
     </FlexWidget>
-    <FlexWidget clickAction="REFRESH" style={{ width: 64, height: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Refresh deployments">
+    <FlexWidget clickAction="REFRESH" style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Refresh deployments">
       <SvgWidget svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#D0EF7A" d="M17.65 6.35A8 8 0 0 0 4.1 4.1L2 6.2V1H0v8h8V7H3.5l2-2A6 6 0 0 1 16 8h2a8 8 0 0 0-.35-1.65ZM16 15.8A6 6 0 0 1 6 12H4a8 8 0 0 0 13.9 4.1L20 14v5h2v-8h-8v2h4.5l-2.5 2.8Z"/></svg>' style={{ width: 20, height: 20 }} />
     </FlexWidget>
   </FlexWidget>;
@@ -132,8 +132,8 @@ export function VercelWidget({ settings, data, width, height, fontScale, widgetI
     { label: 'Failed', color: '#FF9A85' },
   ] satisfies { label: string; color: `#${string}` }[];
   const legend = legendItems.map(({ label, color }) => <FlexWidget key={label} style={{ flexDirection: 'row', alignItems: 'center', marginRight: layout.wide ? 8 : 4 }}>
-    <FlexWidget style={{ width: 8, height: 8, borderRadius: 4, marginRight: 4, backgroundColor: color }} />
-    <TextWidget text={label} style={{ fontFamily: fonts.body, fontSize: layout.wide ? 10 : 9, color: colors.onForestMuted }} />
+    <FlexWidget style={{ width: layout.wide ? 8 : 6, height: layout.wide ? 8 : 6, borderRadius: 4, marginRight: layout.wide ? 4 : 3, backgroundColor: color }} />
+    <TextWidget text={label} maxLines={1} style={{ fontFamily: fonts.body, fontSize: layout.wide ? 10 : 8, color: colors.onForestMuted }} />
   </FlexWidget>);
   const legendWidget = <FlexWidget style={{ width: 'match_parent', flexDirection: 'row', height: 20, alignItems: 'center' }}>{legend}</FlexWidget>;
 
@@ -162,13 +162,13 @@ export function VercelWidget({ settings, data, width, height, fontScale, widgetI
       </FlexWidget>}
       {deployments.length > 0 && !layout.minimal && legendWidget}
       {layout.large && deployments.slice(0, layout.detailRows).map(({ item, status: itemStatus }) => <FlexWidget key={`detail-${item.id}`} {...action(item.dashboardUrl)} style={{ width: 'match_parent', height: layout.rowHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 2, borderColor: '#C7D6C755' }}>
-        <FlexWidget style={{ flex: 1, justifyContent: 'center' }}>
-          <TextWidget text={item.description || 'Deployment'} maxLines={2} truncate="END" style={{ color: colors.paper, fontFamily: fonts.title, fontSize: 11 }} />
-          <TextWidget text={item.projectName} maxLines={2} truncate="END" style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 9 }} />
+        <FlexWidget style={{ flex: 1, marginRight: 8, justifyContent: 'center' }}>
+          <TextWidget text={item.description || 'Deployment'} maxLines={1} truncate="END" style={{ color: colors.paper, fontFamily: fonts.title, fontSize: 11 }} />
+          <TextWidget text={item.projectName} maxLines={1} truncate="END" style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 9 }} />
         </FlexWidget>
         <FlexWidget style={{ width: layout.rightColumnWidth, alignItems: 'flex-end', justifyContent: 'center' }}>
-          <TextWidget text={itemStatus.label} maxLines={2} truncate="END" style={{ color: itemStatus.color, fontFamily: fonts.title, fontSize: 11, textAlign: 'right' }} />
-          <TextWidget text={localDateTime(item.createdAt)} maxLines={2} truncate="END" style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 9, textAlign: 'right' }} />
+          <TextWidget text={itemStatus.label} maxLines={1} truncate="END" style={{ color: itemStatus.color, fontFamily: fonts.title, fontSize: 11, textAlign: 'right' }} />
+          <TextWidget text={localDateTime(item.createdAt)} maxLines={1} truncate="END" style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 9, textAlign: 'right' }} />
         </FlexWidget>
       </FlexWidget>)}
       {!layout.minimal && <TextWidget text={status} maxLines={1} truncate="END" style={{ color: data.message ? colors.peach : colors.onForestMuted, fontFamily: fonts.body, fontSize: 10 }} />}

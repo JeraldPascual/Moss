@@ -110,7 +110,7 @@ test('narrow small widgets omit content that cannot fit', () => {
   expect(widgetLayout({ width: 110, height: 190, fontScale: 1 }).minimal).toBe(true);
 });
 
-test('long large-widget details wrap within bounded left and right columns', () => {
+test('long large-widget details truncate on one line within bounded left and right columns', () => {
   const longItem = {
     ...items[0]!,
     id: 'long-detail',
@@ -119,9 +119,9 @@ test('long large-widget details wrap within bounded left and right columns', () 
     state: 'UNRECOGNIZED_DEPLOYMENT_STATE',
   };
   const content = nodes(VercelWidget({ settings, data: data([longItem]), width: 320, height: 520, fontScale: 1 }));
-  const wrappedText = content.filter(n => [longItem.description, longItem.projectName, 'Unknown state', localDateTime(longItem.createdAt)].includes(n.text ?? ''));
-  expect(wrappedText.length).toBeGreaterThanOrEqual(5);
-  expect(wrappedText.every(n => n.maxLines === 2 && n.truncate === 'END')).toBe(true);
+  const detailText = content.filter(n => [longItem.description, longItem.projectName, localDateTime(longItem.createdAt)].includes(n.text ?? ''));
+  expect(detailText.length).toBeGreaterThanOrEqual(3);
+  expect(detailText.every(n => n.maxLines === 1 && n.truncate === 'END')).toBe(true);
   expect(content.some(n => n.name === 'FlexWidget' && n.style?.width === 104)).toBe(true);
 });
 
@@ -193,7 +193,7 @@ test('configure and refresh are accessible 48dp icon actions', () => {
   const content = nodes(VercelWidget({ settings, data: data(), width: 320, height: 190, fontScale: 1 }));
   const controls = content.filter(n => n.accessibilityLabel === 'Configure this widget' || n.accessibilityLabel === 'Refresh deployments');
   expect(controls.map(n => n.accessibilityLabel)).toEqual(['Configure this widget', 'Refresh deployments']);
-  expect(controls.every(n => n.style?.width === 64 && n.style.height === 48)).toBe(true);
+  expect(controls.every(n => n.style?.width === 48 && n.style.height === 48)).toBe(true);
   expect(content.some(n => n.text === 'Configure' || n.text === 'Refresh')).toBe(false);
 });
 
