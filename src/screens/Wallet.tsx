@@ -1,28 +1,94 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Linking, PanResponder, Text, View, useWindowDimensions } from 'react-native';
-import { WidgetPreview } from 'react-native-android-widget';
+import { ActivityIndicator, Alert, Animated, PanResponder, Pressable, Text, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import type { Instance } from '../instances/repository';
 import { loadWidgetData, redrawWidgets } from '../widgets/runtime';
-import { VercelWidget, type WidgetData } from '../widgets/VercelWidget';
-import { previewActions } from '../widgets/preview-actions';
-import { colors } from '../theme';
+import { deploymentStateLabel, type WidgetData } from '../widgets/VercelWidget';
+import { colors, fonts } from '../theme';
 import { Button, ReducedMotion, s } from './ui';
-const cardHeight = 230;
-const cardOverlap = 140;
+const cardHeight = 220;
+const cardOverlap = 136;
 const cardStep = cardHeight - cardOverlap;
 
-function Card({ item, width, manage, select }: { item: Instance; width: number; manage: () => void; select: () => void }) {
-  const { fontScale } = useWindowDimensions();
-  const [data, setData] = useState<WidgetData>({ items: [], updatedAt: null, message: null, disconnected: false });
-  useEffect(() => { let active = true; void loadWidgetData(item.widgetId).then(value => { if (active) setData(value); }).catch(() => { if (active) setData(current => ({ ...current, message: 'Widget data could not be loaded.' })); }); return () => { active = false; }; }, [item]);
-  const onClick = previewActions({ configure: manage, select, refresh: async () => { setData(await loadWidgetData(item.widgetId, true)); await redrawWidgets(); }, open: Linking.openURL, error: () => Alert.alert('Widget action unavailable', 'Open widget settings and retry.') });
-  return <View style={{ height: 226, width: '100%' }}>
-    {width > 0 ? <WidgetPreview width={width} height={226} onClick={onClick} renderWidget={({ width, height }) => <VercelWidget settings={item} data={data} width={width} height={height} fontScale={fontScale} widgetId={item.widgetId} surface="wallet" />} /> : <ActivityIndicator color={colors.lime} />}
-  </View>;
+const cardPalettes = [
+  { bg: colors.forest, fg: colors.paper, muted: colors.onForestMuted, accent: colors.lime },
+  { bg: colors.lime, fg: colors.forest, muted: colors.ink, accent: colors.forest },
+  { bg: colors.lilac, fg: colors.forest, muted: colors.muted, accent: colors.forest },
+  { bg: colors.sky, fg: colors.forest, muted: colors.muted, accent: colors.forest },
+] as const;
+
+function localDateTime(timestamp: number) {
+  const date = new Date(timestamp);
+  const hour = date.getHours();
+  return `${date.getMonth() + 1}/${date.getDate()} ${hour % 12 || 12}:${String(date.getMinutes()).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
 }
 
-function StackedCard({ item, index, width, manage, select, reducedMotion }: {
-  item: Instance; index: number; width: number; manage: () => void; select: () => void; reducedMotion: boolean;
+function Card({ item, palette, manage, select }: { item: Instance; palette: (typeof cardPalettes)[number]; manage: () => void; select: () => void }) {
+  const [data, setData] = useState<WidgetData>({ items: [], updatedAt: null, message: null, disconnected: false });
+  const [refreshing, setRefreshing] = useState(false);
+  useEffect(() => { let active = true; void loadWidgetData(item.widgetId).then(value => { if (active) setData(value); }).catch(() => { if (active) setData(current => ({ ...current, message: 'Widget data could not be loaded.' })); }); return () => { active = false; }; }, [item]);
+  const latest = data.items[0];
+  const projectLabel = !item.projectId ? 'All projects' : latest?.projectName ?? item.projectName;
+  const stateLabel = latest
+    ? deploymentStateLabel(latest.state)
+    : data.disconnected
+      ? 'Connect'
+      : data.message
+        ? 'Unavailable'
+        : data.updatedAt === null
+          ? 'Loading'
+          : 'No deployments';
+  const detailLabel = latest?.description
+    || data.message
+    || (data.disconnected ? 'Connect Vercel to load deployments.' : data.updatedAt === null ? 'Fetching latest deployment...' : 'No production deployments yet.');
+  const timestamp = latest ? localDateTime(latest.createdAt) : data.updatedAt !== null ? localDateTime(data.updatedAt) : '';
+
+  async function refresh() {
+    setRefreshing(true);
+    try {
+      setData(await loadWidgetData(item.widgetId, true));
+      await redrawWidgets();
+    } catch {
+      Alert.alert('Widget action unavailable', 'Open widget settings and retry.');
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  return <Pressable onPress={select} style={{ flex: 1, paddingHorizontal: 22, paddingVertical: 18, justifyContent: 'space-between' }}>
+    <View style={{ gap: 2 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.title, fontSize: 12, color: palette.muted }}>Vercel</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Configure this widget" onPress={manage} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+            <Svg width={18} height={18} viewBox="0 0 18 18">
+              <Path fill={palette.accent} d="M7.1 1.5h3.8l.45 2.1a5.8 5.8 0 0 1 1.45.84l2.03-.6 1.9 3.3-1.6 1.45c.12.56.12 1.15 0 1.72l1.6 1.45-1.9 3.3-2.03-.6a5.8 5.8 0 0 1-1.45.84l-.45 2.1H7.1l-.45-2.1a5.8 5.8 0 0 1-1.45-.84l-2.03.6-1.9-3.3 1.6-1.45a5.8 5.8 0 0 1 0-1.72l-1.6-1.45 1.9-3.3 2.03.6a5.8 5.8 0 0 1 1.45-.84L7.1 1.5Z" />
+              <Circle cx={9} cy={9} r={2.25} fill={palette.bg} />
+            </Svg>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Refresh deployments" onPress={() => { void refresh(); }} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+            {refreshing
+              ? <ActivityIndicator size="small" color={palette.accent} />
+              : <Svg width={18} height={18} viewBox="0 0 24 24">
+                <Path fill={palette.accent} d="M17.65 6.35A8 8 0 0 0 4.1 4.1L2 6.2V1H0v8h8V7H3.5l2-2A6 6 0 0 1 16 8h2a8 8 0 0 0-.35-1.65ZM16 15.8A6 6 0 0 1 6 12H4a8 8 0 0 0 13.9 4.1L20 14v5h2v-8h-8v2h4.5l-2.5 2.8Z" />
+              </Svg>}
+          </Pressable>
+        </View>
+      </View>
+      <Text numberOfLines={1} ellipsizeMode="tail" style={{ fontFamily: fonts.display, fontSize: 22, color: palette.fg }}>{projectLabel}</Text>
+    </View>
+    <View style={{ gap: 6 }}>
+      <Text numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 24, color: palette.fg, textAlign: 'right' }}>{stateLabel}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <Text numberOfLines={1} ellipsizeMode="tail" style={{ flex: 1, fontFamily: fonts.title, fontSize: 13, color: palette.fg }}>{detailLabel}</Text>
+        {timestamp ? <Text numberOfLines={1} style={{ fontFamily: fonts.body, fontSize: 12, color: palette.muted }}>{timestamp}</Text> : null}
+      </View>
+    </View>
+  </Pressable>;
+}
+
+function StackedCard({ item, index, palette, manage, select, reducedMotion }: {
+  item: Instance; index: number; palette: (typeof cardPalettes)[number]; manage: () => void; select: () => void; reducedMotion: boolean;
 }) {
   const [translateY] = useState(() => new Animated.Value(0));
   const previousIndex = useRef(index);
@@ -34,15 +100,14 @@ function StackedCard({ item, index, width, manage, select, reducedMotion }: {
     translateY.setValue(distance * cardStep);
     Animated.spring(translateY, { toValue: 0, speed: 18, bounciness: 0, useNativeDriver: true }).start();
   }, [index, reducedMotion, translateY]);
-  return <Animated.View style={[{ height: cardHeight, marginTop: index ? -cardOverlap : 0, borderWidth: 2, borderColor: colors.paper, borderRadius: 30, backgroundColor: colors.forest, overflow: 'hidden' }, { transform: [{ translateY }] }]}>
-    <Card item={item} width={width} manage={manage} select={select} />
+  return <Animated.View style={[{ height: cardHeight, marginTop: index ? -cardOverlap : 0, borderWidth: 2, borderColor: colors.paper, borderRadius: 30, backgroundColor: palette.bg, overflow: 'hidden' }, { transform: [{ translateY }] }]}>
+    <Card item={item} palette={palette} manage={manage} select={select} />
   </Animated.View>;
 }
 
 export function Wallet({ items, manage }: { items: Instance[]; manage: (id: number) => void }) {
   const reducedMotion = useContext(ReducedMotion);
   const [selected, setSelected] = useState<number | null>(null);
-  const [width, setWidth] = useState(0);
   const current = items.find(item => item.widgetId === selected)?.widgetId ?? items[items.length - 1]?.widgetId;
   const ordered = [...items.filter(item => item.widgetId !== current), ...items.filter(item => item.widgetId === current)];
   const position = items.findIndex(item => item.widgetId === current);
@@ -62,9 +127,13 @@ export function Wallet({ items, manage }: { items: Instance[]; manage: (id: numb
       if (next) select(next.widgetId);
     },
   }), [items, position, select]);
-  return <View style={{ paddingTop: 8, gap: 12 }} onLayout={event => setWidth(Math.max(0, Math.floor(event.nativeEvent.layout.width - 12)))}>
+  return <View style={{ paddingTop: 8, gap: 12 }}>
     <View {...swipe.panHandlers}>
-      {ordered.map((item, index) => <StackedCard key={item.widgetId} item={item} index={index} width={width} manage={() => manage(item.widgetId)} select={() => select(item.widgetId)} reducedMotion={reducedMotion} />)}
+      {ordered.map((item, index) => {
+        const originalIndex = items.findIndex(entry => entry.widgetId === item.widgetId);
+        const palette = cardPalettes[Math.max(0, originalIndex) % cardPalettes.length]!;
+        return <StackedCard key={item.widgetId} item={item} index={index} palette={palette} manage={() => manage(item.widgetId)} select={() => select(item.widgetId)} reducedMotion={reducedMotion} />;
+      })}
     </View>
     {items.length > 1 && <View style={s.header}><Button quiet label="Previous" onPress={() => browse(-1)} /><Text style={s.note}>{position + 1} of {items.length}</Text><Button quiet label="Next" onPress={() => browse(1)} /></View>}
     <Button label="Manage widget" onPress={() => { if (current) manage(current); }} />
