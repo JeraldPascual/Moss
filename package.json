@@ -2,7 +2,7 @@
   "name": "moss",
   "description": "Independent Android home-screen widgets for developer services.",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "packageManager": "bun@1.4.5",
   "main": "index.ts",
   "dependencies": {
