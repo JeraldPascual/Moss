@@ -73,7 +73,7 @@ export function widgetLayout({ width, height, fontScale }: { width: number; heig
     rowHeight,
     timelineHeight,
     rightColumnWidth,
-    minimal: !wide && (effectiveHeight < 170 || effectiveWidth < 160),
+    minimal: !wide && (effectiveHeight < 140 || effectiveWidth < 120),
     hideProject: effectiveHeight < 50,
     timelineLimit: wide ? 14 : 7,
     detailRows,

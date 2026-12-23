@@ -26,7 +26,8 @@ const widgets = {
     ...vercelWidgetProviders.map(({ size, name }): WithAndroidWidgetsParams['widgets'][number] => ({
       name, label: `Vercel ${size}`,
       description: 'Production deployments from a selected Vercel scope.',
-      minWidth: size === 'large' ? '220dp' : '110dp', minHeight: size === 'large' ? '220dp' : '110dp',
+      minWidth: size === 'large' ? '220dp' : size === 'small' ? '160dp' : '250dp',
+      minHeight: size === 'large' ? '220dp' : size === 'small' ? '160dp' : '110dp',
       targetCellWidth: size === 'small' ? 2 : 4, targetCellHeight: size === 'large' ? 4 : 2,
       resizeMode: 'horizontal|vertical', widgetFeatures: 'reconfigurable',
       updatePeriodMillis: 30 * 60 * 1000,
