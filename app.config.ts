@@ -38,14 +38,14 @@ const widgets = {
 export default {
   name: 'Moss',
   slug: 'moss',
-  version: '0.1.0',
+  version: '1.0.0',
   icon: './assets/branding/moss-icon.png',
   scheme: 'moss',
   platforms: ['android'],
   userInterfaceStyle: 'automatic',
   android: {
     package: 'me.jeraldpascual.moss',
-    versionCode: 7,
+    versionCode: 8,
     allowBackup: false,
     adaptiveIcon: {
       foregroundImage: './assets/branding/moss-foreground.png',
