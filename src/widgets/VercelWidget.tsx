@@ -64,7 +64,7 @@ export function widgetLayout({ width, height, fontScale }: { width: number; heig
   const large = size === 'large';
   const rowHeight = Math.ceil(48 * scale);
   const timelineHeight = Math.ceil((large ? 112 : 40) * scale);
-  const rightColumnWidth = Math.ceil(104 * scale);
+  const rightColumnWidth = Math.ceil(88 * scale);
   const detailRows = large ? Math.min(5, Math.max(0, Math.floor((effectiveHeight - 252) / 48))) : 0;
   return {
     size,
@@ -163,7 +163,7 @@ export function VercelWidget({ settings, data, width, height, fontScale, widgetI
       {deployments.length > 0 && !layout.minimal && legendWidget}
       {layout.large && deployments.slice(0, layout.detailRows).map(({ item, status: itemStatus }) => <FlexWidget key={`detail-${item.id}`} {...action(item.dashboardUrl)} style={{ width: 'match_parent', height: layout.rowHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 2, borderColor: '#C7D6C755' }}>
         <FlexWidget style={{ flex: 1, width: 0, marginRight: 8, justifyContent: 'center' }}>
-          <TextWidget text={item.description || 'Deployment'} maxLines={1} truncate="END" style={{ color: colors.paper, fontFamily: fonts.title, fontSize: 11 }} />
+          <TextWidget text={item.description || 'Deployment'} maxLines={2} truncate="END" style={{ color: colors.paper, fontFamily: fonts.title, fontSize: 11 }} />
           <TextWidget text={item.projectName} maxLines={1} truncate="END" style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 9 }} />
         </FlexWidget>
         <FlexWidget style={{ width: layout.rightColumnWidth, alignItems: 'flex-end', justifyContent: 'center' }}>
