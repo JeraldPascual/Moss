@@ -162,7 +162,7 @@ export function VercelWidget({ settings, data, width, height, fontScale, widgetI
       </FlexWidget>}
       {deployments.length > 0 && !layout.minimal && legendWidget}
       {layout.large && deployments.slice(0, layout.detailRows).map(({ item, status: itemStatus }) => <FlexWidget key={`detail-${item.id}`} {...action(item.dashboardUrl)} style={{ width: 'match_parent', height: layout.rowHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 2, borderColor: '#C7D6C755' }}>
-        <FlexWidget style={{ flex: 1, marginRight: 8, justifyContent: 'center' }}>
+        <FlexWidget style={{ flex: 1, width: 0, marginRight: 8, justifyContent: 'center' }}>
           <TextWidget text={item.description || 'Deployment'} maxLines={1} truncate="END" style={{ color: colors.paper, fontFamily: fonts.title, fontSize: 11 }} />
           <TextWidget text={item.projectName} maxLines={1} truncate="END" style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 9 }} />
         </FlexWidget>
