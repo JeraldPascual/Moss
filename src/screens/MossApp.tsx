@@ -5,7 +5,7 @@ import { ActivityIndicator, AppState, BackHandler, Linking, Keyboard, KeyboardAv
 import { getWidgetInfo, type WidgetConfigurationScreenProps } from 'react-native-android-widget';
 import { instances, widgetBridge } from '../instances/native';
 import { instanceSchema, type Instance, type WidgetProvider, type WidgetSettings, type WidgetSize } from '../instances/repository';
-import { widgetProviders } from '../instances/widget-types';
+import { githubWidgetProviders, isGitHubProvider, widgetProviders } from '../instances/widget-types';
 import { redrawWidgets, widgetElement } from '../widgets/runtime';
 import { widgetLayout } from '../widgets/VercelWidget';
 import { Wallet } from './Wallet';
@@ -41,7 +41,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
   const reduced = useContext(ReducedMotion);
   const [connection] = useState(() => createConnection({ vault: secureVault, newId: randomUUID }));
   const state = useSyncExternalStore(connection.subscribe, connection.getSnapshot);
-  const [route, setRoute] = useState<Route>(configuration ? 'setup' : 'catalog');
+  const [route, setRoute] = useState<Route>(configuration ? (isGitHubProvider(configuration.widgetInfo.widgetName) ? 'github-setup' : 'setup') : 'catalog');
   const [dialog, setDialog] = useState<Dialog>(null);
   const [token, setToken] = useState('');
   const [size, setSize] = useState<WidgetSize>(() => configuration ? widgetLayout({ width: configuration.widgetInfo.width, height: configuration.widgetInfo.height, fontScale: configuration.widgetInfo.screenInfo.fontScale }).size : 'small');
@@ -67,7 +67,15 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
   }, []);
   const edit = useCallback(async (id: number) => {
     setFeedback(null);
-    try { const live = (await Promise.all(Object.values(widgetProviders).map(getWidgetInfo))).flat(); const item = await instances.editTarget(id, live); const info = live.find(value => value.widgetId === id); if (!item || !info) { setFeedback('This widget is no longer on the home screen.'); return; } setDraftReady(false); setEditing(item); setSize(widgetLayout({ width: info.width, height: info.height, fontScale: info.screenInfo.fontScale }).size); setRoute('setup'); setDialog(null); }
+    try {
+      const live = (await Promise.all([...Object.values(widgetProviders), ...Object.values(githubWidgetProviders)].map(getWidgetInfo))).flat();
+      const info = live.find(value => value.widgetId === id);
+      if (!info) { setFeedback('This widget is no longer on the home screen.'); return; }
+      if (isGitHubProvider(info.widgetName)) { setRoute('github-setup'); setDialog(null); return; }
+      const item = await instances.editTarget(id, live);
+      if (!item) { setFeedback('This widget is no longer on the home screen.'); return; }
+      setDraftReady(false); setEditing(item); setSize(widgetLayout({ width: info.width, height: info.height, fontScale: info.screenInfo.fontScale }).size); setRoute('setup'); setDialog(null);
+    }
     catch { setFeedback('This widget could not be loaded.'); }
   }, []);
   useEffect(() => {
