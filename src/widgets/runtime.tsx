@@ -25,7 +25,7 @@ export async function widgetElement(info: WidgetInfo, manual = false) {
         data = await loadGitHubWidgetData({
           connectionId: instance.connectionId,
           repoFullName: instance.projectName,
-          workflowId: null,
+          workflowId: instance.teamName || null,
           branch: instance.teamId,
         }, manual);
       } catch {

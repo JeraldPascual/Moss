@@ -2,12 +2,14 @@ import { randomUUID } from 'expo-crypto';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Keyboard, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import { requestPinWidget, WidgetPreview } from 'react-native-android-widget';
+import { type WidgetConfigurationScreenProps, requestPinWidget, WidgetPreview } from 'react-native-android-widget';
 import { createGitHubApi, type GitHubRepo, type GitHubWorkflow } from '../github/api';
 import { loadGitHubWidgetData } from '../github/runtime';
 import { githubVault } from '../github/storage';
+import { instances } from '../instances/native';
 import { githubWidgetProviders } from '../instances/widget-types';
 import { type WidgetSize } from '../instances/repository';
+import { redrawWidgets } from '../widgets/runtime';
 import { GitHubWidget, type GitHubWidgetData } from '../widgets/GitHubWidget';
 import { ChubbyIcon } from '../components/ChubbyIcon';
 import { colors } from '../theme';
@@ -15,7 +17,7 @@ import { Button, s } from './ui';
 
 const githubApi = createGitHubApi();
 
-export function GitHubSetup({ back }: { back: () => void }) {
+export function GitHubSetup({ back, configuration }: { back: () => void; configuration?: WidgetConfigurationScreenProps }) {
   const { fontScale } = useWindowDimensions();
   const [token, setToken] = useState('');
   const [connectionId, setConnectionId] = useState<string | null>(null);
@@ -139,7 +141,48 @@ export function GitHubSetup({ back }: { back: () => void }) {
   }
 
   async function pinWidget() {
-    if (!selectedRepo) return;
+    if (!selectedRepo || !connectionId) return;
+    if (configuration) {
+      const widgetId = configuration.widgetInfo.widgetId;
+      try {
+        await instances.save({
+          widgetId,
+          provider: githubWidgetProviders[size],
+          service: 'github',
+          environment: 'production',
+          connectionId,
+          teamId: branch.trim() || null,
+          teamName: selectedWorkflow?.id ?? '',
+          projectId: selectedRepo.id,
+          projectName: selectedRepo.name,
+          size,
+        });
+        await redrawWidgets(widgetId);
+        configuration.renderWidget(
+          <GitHubWidget
+            settings={{
+              service: 'github',
+              environment: 'production',
+              connectionId,
+              teamId: branch.trim() || null,
+              teamName: selectedWorkflow?.id ?? '',
+              projectId: selectedRepo.id,
+              projectName: selectedRepo.name,
+              size,
+            }}
+            data={previewData}
+            width={configuration.widgetInfo.width}
+            height={configuration.widgetInfo.height}
+            fontScale={configuration.widgetInfo.screenInfo.fontScale}
+            widgetId={widgetId}
+          />
+        );
+        back();
+      } catch {
+        setFeedback('Could not save GitHub widget settings.');
+      }
+      return;
+    }
     const widgetName = githubWidgetProviders[size];
     try {
       await requestPinWidget({ widgetName });
@@ -250,7 +293,7 @@ export function GitHubSetup({ back }: { back: () => void }) {
               />
             </View>
           )}
-          <Button label="Place widget" disabled={!selectedRepo} onPress={() => { void pinWidget(); }} />
+          <Button label={configuration ? 'Save widget' : 'Place widget'} disabled={!selectedRepo} onPress={() => { void pinWidget(); }} />
         </>
       )}
       {feedback && <Text accessibilityLiveRegion="polite" style={s.note}>{feedback}</Text>}

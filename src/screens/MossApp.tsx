@@ -4,7 +4,7 @@ import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalSt
 import { ActivityIndicator, AppState, BackHandler, Linking, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { getWidgetInfo, type WidgetConfigurationScreenProps } from 'react-native-android-widget';
 import { instances, widgetBridge } from '../instances/native';
-import { instanceSchema, type Instance, type WidgetProvider, type WidgetSettings, type WidgetSize } from '../instances/repository';
+import { instanceSchema, type Instance, type WidgetSettings, type WidgetSize } from '../instances/repository';
 import { githubWidgetProviders, isGitHubProvider, widgetProviders } from '../instances/widget-types';
 import { redrawWidgets, widgetElement } from '../widgets/runtime';
 import { widgetLayout } from '../widgets/VercelWidget';
@@ -119,7 +119,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
       if (info || editing) {
         const widgetId = info?.widgetId ?? editing?.widgetId;
         const providerResult = instanceSchema.shape.provider.safeParse(info?.widgetName ?? editing?.provider);
-        const provider: WidgetProvider | undefined = providerResult.success ? providerResult.data : undefined;
+        const provider = providerResult.success ? providerResult.data : undefined;
         if (!widgetId || !provider) throw new Error('Invalid widget');
         if (!info && !(await getWidgetInfo(provider)).some(value => value.widgetId === widgetId)) throw new Error('Widget removed');
         await instances.save({ ...settings, widgetId, provider });
@@ -187,7 +187,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
         </View>}
       </> : <>
         <Button quiet label="Back to widgets" disabled={saving} onPress={cancelSetup} />
-        {route === 'github-setup' ? <GitHubSetup back={cancelSetup} /> : route === 'setup' ? <>
+        {route === 'github-setup' ? <GitHubSetup back={cancelSetup} configuration={configuration} /> : route === 'setup' ? <>
           <View style={s.serviceHeading}><ChubbyIcon name="vercel" size={36} /><Text accessibilityRole="header" style={[s.heading, { marginTop: 0 }]}>Vercel</Text><Text style={s.body}>Deployment widgets</Text></View>
           {state.kind === 'connected' ? <ResourceSetup state={state} connection={connection} size={size} changeSize={setSize} choose={setDialog} save={() => { void save(); }} editing={!!editing || !!configuration} saving={saving} ready={draftReady && (!editing || editing.connectionId === state.connectionId)} configurePreview={() => scroll.current?.scrollTo({ y: 0, animated: !reduced })} feedback={setFeedback} retryResources={retryResources} />
             : state.kind === 'disconnected' ? <>

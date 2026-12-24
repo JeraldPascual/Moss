@@ -19,11 +19,14 @@ export function isGitHubProvider(name: string): name is GitHubWidgetProvider {
   return Object.values(githubWidgetProviders).some(provider => provider === name);
 }
 
-export function sizeForProvider(provider: WidgetProvider): WidgetSize {
+export function sizeForProvider(provider: WidgetProvider | GitHubWidgetProvider): WidgetSize {
   switch (provider) {
-    case 'VercelSmall': return 'small';
-    case 'VercelMedium': return 'medium';
-    case 'VercelLarge': return 'large';
+    case 'VercelSmall':
+    case 'GitHubSmall': return 'small';
+    case 'VercelMedium':
+    case 'GitHubMedium': return 'medium';
+    case 'VercelLarge':
+    case 'GitHubLarge': return 'large';
     default: {
       const exhaustive: never = provider;
       return exhaustive;
