@@ -83,11 +83,12 @@ export function GitHubWidget({
       ? 'Connect GitHub'
       : data.message ?? (timestamp ? `Updated ${timestamp}` : 'Waiting for data');
 
-  const controls = <FlexWidget style={{ flexDirection: 'row', width: 96, height: 48 }}>
-    <FlexWidget {...configure} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Configure this widget">
+  const controlsHeight = layout.wide ? 48 : 34;
+  const controls = <FlexWidget style={{ flexDirection: 'row', width: 96, height: controlsHeight }}>
+    <FlexWidget {...configure} style={{ width: 48, height: controlsHeight, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Configure this widget">
       <SvgWidget svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path fill="#D0EF7A" d="M7.1 1.5h3.8l.45 2.1a5.8 5.8 0 0 1 1.45.84l2.03-.6 1.9 3.3-1.6 1.45c.12.56.12 1.15 0 1.72l1.6 1.45-1.9 3.3-2.03-.6a5.8 5.8 0 0 1-1.45.84l-.45 2.1H7.1l-.45-2.1a5.8 5.8 0 0 1-1.45-.84l-2.03.6-1.9-3.3 1.6-1.45a5.8 5.8 0 0 1 0-1.72l-1.6-1.45 1.9-3.3 2.03.6a5.8 5.8 0 0 1 1.45-.84L7.1 1.5Z"/><circle cx="9" cy="9" r="2.25" fill="#173E2C"/></svg>' style={{ width: 20, height: 20 }} />
     </FlexWidget>
-    <FlexWidget clickAction="REFRESH" style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Refresh workflow runs">
+    <FlexWidget clickAction="REFRESH" style={{ width: 48, height: controlsHeight, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Refresh workflow runs">
       <SvgWidget svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#D0EF7A" d="M17.65 6.35A8 8 0 0 0 4.1 4.1L2 6.2V1H0v8h8V7H3.5l2-2A6 6 0 0 1 16 8h2a8 8 0 0 0-.35-1.65ZM16 15.8A6 6 0 0 1 6 12H4a8 8 0 0 0 13.9 4.1L20 14v5h2v-8h-8v2h4.5l-2.5 2.8Z"/></svg>' style={{ width: 20, height: 20 }} />
     </FlexWidget>
   </FlexWidget>;
@@ -146,7 +147,7 @@ export function GitHubWidget({
       })}
       {!layout.minimal && <TextWidget text={statusText} maxLines={1} truncate="END" style={{ color: data.message ? colors.peach : colors.onForestMuted, fontFamily: fonts.body, fontSize: 10 }} />}
       {layout.minimal && !layout.hideProject && <TextWidget text={statusText} maxLines={1} truncate="END" style={{ color: colors.onForestMuted, fontFamily: fonts.body, fontSize: 9 }} />}
-      {!layout.minimal && !layout.wide && <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: 'match_parent', height: 48 }}>
+      {!layout.minimal && !layout.wide && <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: 'match_parent', height: controlsHeight }}>
         <TextWidget text="GitHub" maxLines={1} style={{ color: colors.onForestMuted, fontFamily: fonts.title, fontSize: 10 }} />
         {controls}
       </FlexWidget>}

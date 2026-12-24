@@ -1,8 +1,10 @@
 import { getWidgetInfo, requestWidgetUpdateById, type WidgetInfo } from 'react-native-android-widget';
 import { instances, widgetBridge } from '../instances/native';
-import { widgetProviders } from '../instances/widget-types';
+import { githubWidgetProviders, isGitHubProvider, widgetProviders } from '../instances/widget-types';
+import { loadGitHubWidgetData } from '../github/runtime';
 import { secureVault } from '../vercel/storage';
 import { createWidgetData } from './data';
+import { GitHubWidget, type GitHubWidgetData } from './GitHubWidget';
 import { VercelWidget, type WidgetData } from './VercelWidget';
 
 const widgetData = createWidgetData({ store: widgetBridge, credentials: () => secureVault.read() });
@@ -13,6 +15,25 @@ export async function loadWidgetData(id: number, manual = false): Promise<Widget
 }
 export async function widgetElement(info: WidgetInfo, manual = false) {
   const instance = await instances.get(info.widgetId);
+  if (isGitHubProvider(info.widgetName)) {
+    const settings = instance ?? { connectionId: 'none', teamId: null, teamName: '', projectId: null, projectName: 'Set up GitHub', size: 'small', service: 'vercel', environment: 'production' } satisfies Parameters<typeof GitHubWidget>[0]['settings'];
+    let data: GitHubWidgetData;
+    if (!instance) {
+      data = { items: [], updatedAt: null, message: 'Connect GitHub', disconnected: true };
+    } else {
+      try {
+        data = await loadGitHubWidgetData({
+          connectionId: instance.connectionId,
+          repoFullName: instance.projectName,
+          workflowId: null,
+          branch: instance.teamId,
+        }, manual);
+      } catch {
+        data = { items: [], updatedAt: null, message: 'Local data unavailable. Open Moss.', disconnected: false };
+      }
+    }
+    return <GitHubWidget settings={settings} data={data} width={info.width} height={info.height} fontScale={info.screenInfo.fontScale} widgetId={info.widgetId} />;
+  }
   const settings = instance ?? { connectionId: 'none', teamId: null, teamName: '', projectId: null, projectName: 'Set up widget', size: 'small', service: 'vercel', environment: 'production' } satisfies Parameters<typeof VercelWidget>[0]['settings'];
   let data: WidgetData;
   try { data = await loadWidgetData(info.widgetId, manual); }
@@ -21,7 +42,7 @@ export async function widgetElement(info: WidgetInfo, manual = false) {
   return <VercelWidget settings={settings} data={data} width={info.width} height={info.height} fontScale={info.screenInfo.fontScale} widgetId={info.widgetId} />;
 }
 export async function redrawWidgets(refreshWidgetId?: number) {
-  for (const name of Object.values(widgetProviders)) {
+  for (const name of [...Object.values(widgetProviders), ...Object.values(githubWidgetProviders)]) {
     for (const info of await getWidgetInfo(name)) await requestWidgetUpdateById({ widgetName: name, widgetId: info.widgetId, renderWidget: info => widgetElement(info, info.widgetId === refreshWidgetId) });
   }
 }
