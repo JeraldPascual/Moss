@@ -8,7 +8,7 @@ import { loadGitHubWidgetData } from '../github/runtime';
 import { githubVault } from '../github/storage';
 import { instances } from '../instances/native';
 import { githubWidgetProviders, isGitHubProvider, sizeForProvider } from '../instances/widget-types';
-import { type WidgetSize } from '../instances/repository';
+import { type Instance, type WidgetSize } from '../instances/repository';
 import { redrawWidgets } from '../widgets/runtime';
 import { GitHubWidget, type GitHubWidgetData } from '../widgets/GitHubWidget';
 import { ChubbyIcon } from '../components/ChubbyIcon';
@@ -17,7 +17,8 @@ import { Button, s } from './ui';
 
 const githubApi = createGitHubApi();
 
-export function GitHubSetup({ back, configuration }: { back: () => void; configuration?: WidgetConfigurationScreenProps }) {
+export function GitHubSetup({ back, configuration, editing }: { back: () => void; configuration?: WidgetConfigurationScreenProps; editing?: Instance | null }) {
+  const isEditing = Boolean(configuration || editing);
   const { fontScale } = useWindowDimensions();
   const [token, setToken] = useState('');
   const [connectionId, setConnectionId] = useState<string | null>(null);
@@ -30,7 +31,7 @@ export function GitHubSetup({ back, configuration }: { back: () => void; configu
   const [size, setSize] = useState<WidgetSize>(() =>
     configuration && isGitHubProvider(configuration.widgetInfo.widgetName)
       ? sizeForProvider(configuration.widgetInfo.widgetName)
-      : 'small'
+      : editing?.size ?? 'small'
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -146,8 +147,9 @@ export function GitHubSetup({ back, configuration }: { back: () => void; configu
 
   async function pinWidget() {
     if (!selectedRepo || !connectionId) return;
-    if (configuration) {
-      const widgetId = configuration.widgetInfo.widgetId;
+    if (isEditing) {
+      const widgetId = configuration?.widgetInfo.widgetId ?? editing?.widgetId;
+      if (!widgetId) return;
       try {
         await instances.save({
           widgetId,
@@ -162,25 +164,27 @@ export function GitHubSetup({ back, configuration }: { back: () => void; configu
           size,
         });
         await redrawWidgets(widgetId);
-        configuration.renderWidget(
-          <GitHubWidget
-            settings={{
-              service: 'github',
-              environment: 'production',
-              connectionId,
-              teamId: branch.trim() || null,
-              teamName: selectedWorkflow?.id ?? '',
-              projectId: selectedRepo.id,
-              projectName: selectedRepo.name,
-              size,
-            }}
-            data={previewData}
-            width={configuration.widgetInfo.width}
-            height={configuration.widgetInfo.height}
-            fontScale={configuration.widgetInfo.screenInfo.fontScale}
-            widgetId={widgetId}
-          />
-        );
+        if (configuration) {
+          configuration.renderWidget(
+            <GitHubWidget
+              settings={{
+                service: 'github',
+                environment: 'production',
+                connectionId,
+                teamId: branch.trim() || null,
+                teamName: selectedWorkflow?.id ?? '',
+                projectId: selectedRepo.id,
+                projectName: selectedRepo.name,
+                size,
+              }}
+              data={previewData}
+              width={configuration.widgetInfo.width}
+              height={configuration.widgetInfo.height}
+              fontScale={configuration.widgetInfo.screenInfo.fontScale}
+              widgetId={widgetId}
+            />
+          );
+        }
         back();
       } catch {
         setFeedback('Could not save GitHub widget settings.');
@@ -265,7 +269,7 @@ export function GitHubSetup({ back, configuration }: { back: () => void; configu
             placeholder="Default branch"
             placeholderTextColor={colors.muted}
           />
-          {!configuration && (
+          {!isEditing && (
             <View style={s.row}>
               {(['small', 'medium', 'large'] as const).map(option => (
                 <Button key={option} quiet={size !== option} selected={size === option} label={option[0]!.toUpperCase() + option.slice(1)} onPress={() => setSize(option)} />
@@ -299,7 +303,7 @@ export function GitHubSetup({ back, configuration }: { back: () => void; configu
               />
             </View>
           )}
-          <Button label={configuration ? 'Save widget' : 'Place widget'} disabled={!selectedRepo} onPress={() => { void pinWidget(); }} />
+          <Button label={isEditing ? 'Save widget' : 'Place widget'} disabled={!selectedRepo} onPress={() => { void pinWidget(); }} />
         </>
       )}
       {feedback && <Text accessibilityLiveRegion="polite" style={s.note}>{feedback}</Text>}

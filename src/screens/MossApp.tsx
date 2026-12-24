@@ -71,7 +71,14 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
       const live = (await Promise.all([...Object.values(widgetProviders), ...Object.values(githubWidgetProviders)].map(getWidgetInfo))).flat();
       const info = live.find(value => value.widgetId === id);
       if (!info) { setFeedback('This widget is no longer on the home screen.'); return; }
-      if (isGitHubProvider(info.widgetName)) { setRoute('github-setup'); setDialog(null); return; }
+      if (isGitHubProvider(info.widgetName)) {
+        const item = await instances.editTarget(id, live);
+        setEditing(item);
+        setSize(widgetLayout({ width: info.width, height: info.height, fontScale: info.screenInfo.fontScale }).size);
+        setRoute('github-setup');
+        setDialog(null);
+        return;
+      }
       const item = await instances.editTarget(id, live);
       if (!item) { setFeedback('This widget is no longer on the home screen.'); return; }
       setDraftReady(false); setEditing(item); setSize(widgetLayout({ width: info.width, height: info.height, fontScale: info.screenInfo.fontScale }).size); setRoute('setup'); setDialog(null);
@@ -187,7 +194,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
         </View>}
       </> : <>
         <Button quiet label="Back to widgets" disabled={saving} onPress={cancelSetup} />
-        {route === 'github-setup' ? <GitHubSetup back={cancelSetup} configuration={configuration} /> : route === 'setup' ? <>
+        {route === 'github-setup' ? <GitHubSetup back={cancelSetup} configuration={configuration} editing={editing} /> : route === 'setup' ? <>
           <View style={s.serviceHeading}><ChubbyIcon name="vercel" size={36} /><Text accessibilityRole="header" style={[s.heading, { marginTop: 0 }]}>Vercel</Text><Text style={s.body}>Deployment widgets</Text></View>
           {state.kind === 'connected' ? <ResourceSetup state={state} connection={connection} size={size} changeSize={setSize} choose={setDialog} save={() => { void save(); }} editing={!!editing || !!configuration} saving={saving} ready={draftReady && (!editing || editing.connectionId === state.connectionId)} configurePreview={() => scroll.current?.scrollTo({ y: 0, animated: !reduced })} feedback={setFeedback} retryResources={retryResources} />
             : state.kind === 'disconnected' ? <>
