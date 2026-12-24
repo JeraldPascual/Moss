@@ -1,13 +1,16 @@
 import { z } from 'zod';
-import { sizeForProvider, widgetProviders, widgetSizes } from './widget-types';
+import { githubWidgetProviders, sizeForProvider, widgetProviders, widgetSizes } from './widget-types';
 export { widgetProviders, widgetSizes } from './widget-types';
 export type { WidgetProvider, WidgetSize } from './widget-types';
 export const settingsSchema = z.object({
   connectionId: z.string().min(1), teamId: z.string().min(1).nullable(), teamName: z.string(),
   projectId: z.string().min(1).nullable(), projectName: z.string().min(1),
-  size: z.enum(widgetSizes), service: z.literal('vercel'), environment: z.literal('production'),
+  size: z.enum(widgetSizes), service: z.enum(['vercel', 'github']), environment: z.literal('production'),
 });
-const providerSchema = z.enum([widgetProviders.small, widgetProviders.medium, widgetProviders.large]);
+const providerSchema = z.enum([
+  widgetProviders.small, widgetProviders.medium, widgetProviders.large,
+  githubWidgetProviders.small, githubWidgetProviders.medium, githubWidgetProviders.large,
+]);
 export const instanceSchema = settingsSchema.extend({ widgetId: z.number().int().positive(), provider: providerSchema });
 export type WidgetSettings = z.infer<typeof settingsSchema>;
 export type Instance = z.infer<typeof instanceSchema>;

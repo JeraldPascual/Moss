@@ -16,17 +16,33 @@ export async function loadWidgetData(id: number, manual = false): Promise<Widget
 export async function widgetElement(info: WidgetInfo, manual = false) {
   const instance = await instances.get(info.widgetId);
   if (isGitHubProvider(info.widgetName)) {
-    const settings = instance ?? { connectionId: 'none', teamId: null, teamName: '', projectId: null, projectName: 'Set up GitHub', size: 'small', service: 'vercel', environment: 'production' } satisfies Parameters<typeof GitHubWidget>[0]['settings'];
+    let activeInstance = instance;
+    if (!activeInstance) {
+      try {
+        const pendingRaw = await widgetBridge.get('gh-pending');
+        if (pendingRaw) {
+          const pending = JSON.parse(pendingRaw) as Omit<NonNullable<typeof instance>, 'widgetId'>;
+          if (pending.provider === info.widgetName) {
+            activeInstance = { ...pending, widgetId: info.widgetId };
+            await instances.save(activeInstance);
+            await widgetBridge.remove('gh-pending');
+          }
+        }
+      } catch {
+        // Ignore malformed pending draft and fall through to Connect GitHub.
+      }
+    }
+    const settings = activeInstance ?? { connectionId: 'none', teamId: null, teamName: '', projectId: null, projectName: 'Set up GitHub', size: 'small', service: 'vercel', environment: 'production' } satisfies Parameters<typeof GitHubWidget>[0]['settings'];
     let data: GitHubWidgetData;
-    if (!instance) {
+    if (!activeInstance) {
       data = { items: [], updatedAt: null, message: 'Connect GitHub', disconnected: true };
     } else {
       try {
         data = await loadGitHubWidgetData({
-          connectionId: instance.connectionId,
-          repoFullName: instance.projectName,
-          workflowId: null,
-          branch: instance.teamId,
+          connectionId: activeInstance.connectionId,
+          repoFullName: activeInstance.projectName,
+          workflowId: activeInstance.teamName || null,
+          branch: activeInstance.teamId,
         }, manual);
       } catch {
         data = { items: [], updatedAt: null, message: 'Local data unavailable. Open Moss.', disconnected: false };

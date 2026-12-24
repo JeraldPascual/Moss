@@ -1,13 +1,15 @@
 import { randomUUID } from 'expo-crypto';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Keyboard, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import { requestPinWidget, WidgetPreview } from 'react-native-android-widget';
+import { ActivityIndicator, Keyboard, Modal, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { type WidgetConfigurationScreenProps, requestPinWidget, WidgetPreview } from 'react-native-android-widget';
 import { createGitHubApi, type GitHubRepo, type GitHubWorkflow } from '../github/api';
 import { loadGitHubWidgetData } from '../github/runtime';
 import { githubVault } from '../github/storage';
-import { githubWidgetProviders } from '../instances/widget-types';
-import { type WidgetSize } from '../instances/repository';
+import { instances, widgetBridge } from '../instances/native';
+import { githubWidgetProviders, isGitHubProvider, sizeForProvider } from '../instances/widget-types';
+import { type Instance, type WidgetSize } from '../instances/repository';
+import { redrawWidgets } from '../widgets/runtime';
 import { GitHubWidget, type GitHubWidgetData } from '../widgets/GitHubWidget';
 import { ChubbyIcon } from '../components/ChubbyIcon';
 import { colors } from '../theme';
@@ -15,7 +17,8 @@ import { Button, s } from './ui';
 
 const githubApi = createGitHubApi();
 
-export function GitHubSetup({ back }: { back: () => void }) {
+export function GitHubSetup({ back, configuration, editing }: { back: () => void; configuration?: WidgetConfigurationScreenProps; editing?: Instance | null }) {
+  const isEditing = Boolean(configuration || editing);
   const { fontScale } = useWindowDimensions();
   const [token, setToken] = useState('');
   const [connectionId, setConnectionId] = useState<string | null>(null);
@@ -25,10 +28,15 @@ export function GitHubSetup({ back }: { back: () => void }) {
   const [workflows, setWorkflows] = useState<GitHubWorkflow[]>([]);
   const [selectedWorkflow, setSelectedWorkflow] = useState<GitHubWorkflow | null>(null);
   const [branch, setBranch] = useState('');
-  const [size, setSize] = useState<WidgetSize>('small');
+  const [size, setSize] = useState<WidgetSize>(() =>
+    configuration && isGitHubProvider(configuration.widgetInfo.widgetName)
+      ? sizeForProvider(configuration.widgetInfo.widgetName)
+      : editing?.size ?? 'small'
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [modal, setModal] = useState<'placement' | 'remove' | null>(null);
   const [previewData, setPreviewData] = useState<GitHubWidgetData>({ items: [], updatedAt: null, message: null, disconnected: false });
 
   useEffect(() => {
@@ -139,12 +147,87 @@ export function GitHubSetup({ back }: { back: () => void }) {
   }
 
   async function pinWidget() {
-    if (!selectedRepo) return;
+    if (!selectedRepo || !connectionId) return;
+    if (isEditing) {
+      const widgetId = configuration?.widgetInfo.widgetId ?? editing?.widgetId;
+      if (!widgetId) return;
+      try {
+        await instances.save({
+          widgetId,
+          provider: githubWidgetProviders[size],
+          service: 'github',
+          environment: 'production',
+          connectionId,
+          teamId: branch.trim() || null,
+          teamName: selectedWorkflow?.id ?? '',
+          projectId: selectedRepo.id,
+          projectName: selectedRepo.name,
+          size,
+        });
+        await redrawWidgets(widgetId);
+        if (configuration) {
+          configuration.renderWidget(
+            <GitHubWidget
+              settings={{
+                service: 'github',
+                environment: 'production',
+                connectionId,
+                teamId: branch.trim() || null,
+                teamName: selectedWorkflow?.id ?? '',
+                projectId: selectedRepo.id,
+                projectName: selectedRepo.name,
+                size,
+              }}
+              data={previewData}
+              width={configuration.widgetInfo.width}
+              height={configuration.widgetInfo.height}
+              fontScale={configuration.widgetInfo.screenInfo.fontScale}
+              widgetId={widgetId}
+            />
+          );
+        }
+        back();
+      } catch {
+        setFeedback('Could not save GitHub widget settings.');
+      }
+      return;
+    }
+    setModal('placement');
+  }
+
+  async function openAndroidPlacement() {
+    if (!selectedRepo || !connectionId) return;
     const widgetName = githubWidgetProviders[size];
     try {
+      await widgetBridge.put('gh-pending', JSON.stringify({
+        provider: widgetName,
+        service: 'github',
+        environment: 'production',
+        connectionId,
+        teamId: branch.trim() || null,
+        teamName: selectedWorkflow?.id ?? '',
+        projectId: selectedRepo.id,
+        projectName: selectedRepo.name,
+        size,
+      }));
       await requestPinWidget({ widgetName });
+      setFeedback('Confirm placement in Android. Only confirmed widgets appear in the wallet.');
     } catch {
       setFeedback('Could not open Android widget placement.');
+    }
+  }
+
+  async function confirmRemoveWidget() {
+    const widgetId = editing?.widgetId;
+    if (!widgetId) return;
+    try {
+      await instances.remove(widgetId);
+      await redrawWidgets();
+      setModal(null);
+      back();
+    } catch {
+      setFeedback('Widget settings could not be removed. Retry.');
+      setModal(null);
     }
   }
 
@@ -218,11 +301,13 @@ export function GitHubSetup({ back }: { back: () => void }) {
             placeholder="Default branch"
             placeholderTextColor={colors.muted}
           />
-          <View style={s.row}>
-            {(['small', 'medium', 'large'] as const).map(option => (
-              <Button key={option} quiet selected={size === option} label={option[0]!.toUpperCase() + option.slice(1)} onPress={() => setSize(option)} />
-            ))}
-          </View>
+          {!isEditing && (
+            <View style={s.row}>
+              {(['small', 'medium', 'large'] as const).map(option => (
+                <Button key={option} quiet={size !== option} selected={size === option} label={option[0]!.toUpperCase() + option.slice(1)} onPress={() => setSize(option)} />
+              ))}
+            </View>
+          )}
           {selectedRepo && (
             <View style={{ alignItems: 'center' }}>
               <WidgetPreview
@@ -250,11 +335,29 @@ export function GitHubSetup({ back }: { back: () => void }) {
               />
             </View>
           )}
-          <Button label="Place widget" disabled={!selectedRepo} onPress={() => { void pinWidget(); }} />
+          <Button label={isEditing ? 'Save widget' : 'Add widget'} disabled={!selectedRepo} onPress={() => { void pinWidget(); }} />
         </>
       )}
       {feedback && <Text accessibilityLiveRegion="polite" style={s.note}>{feedback}</Text>}
+      {editing && !configuration && <Button quiet label="Remove saved widget" onPress={() => setModal('remove')} />}
       <Button quiet label="Cancel" onPress={back} />
+      <Modal transparent visible={modal !== null} animationType="fade" onRequestClose={() => setModal(null)}>
+        <View style={s.shade}><View style={s.dialog} accessibilityViewIsModal><ScrollView contentContainerStyle={s.dialogContent} keyboardShouldPersistTaps="handled">
+          {modal === 'placement' && <>
+            <Text style={s.title}>Add to home screen</Text>
+            <Text style={s.body}>Android confirms placement. The launcher controls position and resizing.</Text>
+            <Button label="Open Android placement" onPress={() => { void openAndroidPlacement(); }} />
+            <Button quiet label="Done" onPress={() => { setFeedback(null); setModal(null); back(); }} />
+            {feedback && <Text style={s.note}>{feedback}</Text>}
+          </>}
+          {modal === 'remove' && <>
+            <Text style={s.title}>Remove saved widget?</Text>
+            <Text style={s.body}>Only the selected widget settings are removed. Remove its home-screen tile through the launcher.</Text>
+            <Button label="Remove this widget" onPress={() => { void confirmRemoveWidget(); }} />
+          </>}
+          <Button quiet label="Close" onPress={() => setModal(null)} />
+        </ScrollView></View></View>
+      </Modal>
     </View>
   );
 }

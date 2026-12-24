@@ -4,8 +4,8 @@ import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalSt
 import { ActivityIndicator, AppState, BackHandler, Linking, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { getWidgetInfo, type WidgetConfigurationScreenProps } from 'react-native-android-widget';
 import { instances, widgetBridge } from '../instances/native';
-import { instanceSchema, type Instance, type WidgetProvider, type WidgetSettings, type WidgetSize } from '../instances/repository';
-import { widgetProviders } from '../instances/widget-types';
+import { instanceSchema, type Instance, type WidgetSettings, type WidgetSize } from '../instances/repository';
+import { githubWidgetProviders, isGitHubProvider, widgetProviders } from '../instances/widget-types';
 import { redrawWidgets, widgetElement } from '../widgets/runtime';
 import { widgetLayout } from '../widgets/VercelWidget';
 import { Wallet } from './Wallet';
@@ -30,7 +30,7 @@ function settingsFor(state: Connected, size: WidgetSize): WidgetSettings {
 }
 
 async function readWallet() {
-  const live = (await Promise.all(Object.values(widgetProviders).map(getWidgetInfo))).flat();
+  const live = (await Promise.all([...Object.values(widgetProviders), ...Object.values(githubWidgetProviders)].map(getWidgetInfo))).flat();
   const stored = await instances.list();
   for (const item of stored) if (!live.some(info => info.widgetId === item.widgetId)) await instances.remove(item.widgetId);
   return stored.filter(item => live.some(info => info.widgetId === item.widgetId));
@@ -41,7 +41,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
   const reduced = useContext(ReducedMotion);
   const [connection] = useState(() => createConnection({ vault: secureVault, newId: randomUUID }));
   const state = useSyncExternalStore(connection.subscribe, connection.getSnapshot);
-  const [route, setRoute] = useState<Route>(configuration ? 'setup' : 'catalog');
+  const [route, setRoute] = useState<Route>(configuration ? (isGitHubProvider(configuration.widgetInfo.widgetName) ? 'github-setup' : 'setup') : 'catalog');
   const [dialog, setDialog] = useState<Dialog>(null);
   const [token, setToken] = useState('');
   const [size, setSize] = useState<WidgetSize>(() => configuration ? widgetLayout({ width: configuration.widgetInfo.width, height: configuration.widgetInfo.height, fontScale: configuration.widgetInfo.screenInfo.fontScale }).size : 'small');
@@ -67,7 +67,22 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
   }, []);
   const edit = useCallback(async (id: number) => {
     setFeedback(null);
-    try { const live = (await Promise.all(Object.values(widgetProviders).map(getWidgetInfo))).flat(); const item = await instances.editTarget(id, live); const info = live.find(value => value.widgetId === id); if (!item || !info) { setFeedback('This widget is no longer on the home screen.'); return; } setDraftReady(false); setEditing(item); setSize(widgetLayout({ width: info.width, height: info.height, fontScale: info.screenInfo.fontScale }).size); setRoute('setup'); setDialog(null); }
+    try {
+      const live = (await Promise.all([...Object.values(widgetProviders), ...Object.values(githubWidgetProviders)].map(getWidgetInfo))).flat();
+      const info = live.find(value => value.widgetId === id);
+      if (!info) { setFeedback('This widget is no longer on the home screen.'); return; }
+      if (isGitHubProvider(info.widgetName)) {
+        const item = await instances.editTarget(id, live);
+        setEditing(item);
+        setSize(widgetLayout({ width: info.width, height: info.height, fontScale: info.screenInfo.fontScale }).size);
+        setRoute('github-setup');
+        setDialog(null);
+        return;
+      }
+      const item = await instances.editTarget(id, live);
+      if (!item) { setFeedback('This widget is no longer on the home screen.'); return; }
+      setDraftReady(false); setEditing(item); setSize(widgetLayout({ width: info.width, height: info.height, fontScale: info.screenInfo.fontScale }).size); setRoute('setup'); setDialog(null);
+    }
     catch { setFeedback('This widget could not be loaded.'); }
   }, []);
   useEffect(() => {
@@ -111,7 +126,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
       if (info || editing) {
         const widgetId = info?.widgetId ?? editing?.widgetId;
         const providerResult = instanceSchema.shape.provider.safeParse(info?.widgetName ?? editing?.provider);
-        const provider: WidgetProvider | undefined = providerResult.success ? providerResult.data : undefined;
+        const provider = providerResult.success ? providerResult.data : undefined;
         if (!widgetId || !provider) throw new Error('Invalid widget');
         if (!info && !(await getWidgetInfo(provider)).some(value => value.widgetId === widgetId)) throw new Error('Widget removed');
         await instances.save({ ...settings, widgetId, provider });
@@ -179,7 +194,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
         </View>}
       </> : <>
         <Button quiet label="Back to widgets" disabled={saving} onPress={cancelSetup} />
-        {route === 'github-setup' ? <GitHubSetup back={cancelSetup} /> : route === 'setup' ? <>
+        {route === 'github-setup' ? <GitHubSetup back={cancelSetup} configuration={configuration} editing={editing} /> : route === 'setup' ? <>
           <View style={s.serviceHeading}><ChubbyIcon name="vercel" size={36} /><Text accessibilityRole="header" style={[s.heading, { marginTop: 0 }]}>Vercel</Text><Text style={s.body}>Deployment widgets</Text></View>
           {state.kind === 'connected' ? <ResourceSetup state={state} connection={connection} size={size} changeSize={setSize} choose={setDialog} save={() => { void save(); }} editing={!!editing || !!configuration} saving={saving} ready={draftReady && (!editing || editing.connectionId === state.connectionId)} configurePreview={() => scroll.current?.scrollTo({ y: 0, animated: !reduced })} feedback={setFeedback} retryResources={retryResources} />
             : state.kind === 'disconnected' ? <>
