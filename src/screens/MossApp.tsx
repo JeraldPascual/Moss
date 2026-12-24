@@ -14,10 +14,11 @@ import { colors } from '../theme';
 import { createConnection, type Connected } from '../vercel/connection';
 import { onCredentialsChanged, secureVault } from '../vercel/storage';
 import { ResourceSetup } from './ResourceSetup';
+import { GitHubSetup } from './GitHubSetup';
 import { InfoPage, type InfoRoute } from './InfoPage';
 import { Button, ReducedMotion, s } from './ui';
 
-type Route = 'catalog' | 'setup' | InfoRoute;
+type Route = 'catalog' | 'setup' | 'github-setup' | InfoRoute;
 type Dialog = 'services' | 'menu' | 'disconnect' | 'teams' | 'projects' | 'placement' | 'remove' | null;
 
 function settingsFor(state: Connected, size: WidgetSize): WidgetSettings {
@@ -178,7 +179,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
         </View>}
       </> : <>
         <Button quiet label="Back to widgets" disabled={saving} onPress={cancelSetup} />
-        {route === 'setup' ? <>
+        {route === 'github-setup' ? <GitHubSetup back={cancelSetup} /> : route === 'setup' ? <>
           <View style={s.serviceHeading}><ChubbyIcon name="vercel" size={36} /><Text accessibilityRole="header" style={[s.heading, { marginTop: 0 }]}>Vercel</Text><Text style={s.body}>Deployment widgets</Text></View>
           {state.kind === 'connected' ? <ResourceSetup state={state} connection={connection} size={size} changeSize={setSize} choose={setDialog} save={() => { void save(); }} editing={!!editing || !!configuration} saving={saving} ready={draftReady && (!editing || editing.connectionId === state.connectionId)} configurePreview={() => scroll.current?.scrollTo({ y: 0, animated: !reduced })} feedback={setFeedback} retryResources={retryResources} />
             : state.kind === 'disconnected' ? <>
@@ -207,7 +208,10 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
         {dialog === 'remove' && editing && <><Text style={s.title}>Remove saved widget?</Text><Text style={s.body}>Only the selected widget settings are removed. Remove its home-screen tile through the launcher.</Text><Button label="Remove this widget" onPress={() => { void (async () => { try { await instances.remove(editing.widgetId); await redrawWidgets(); setEditing(null); setDialog(null); setRoute('catalog'); await reloadWallet(); } catch { setFeedback('Widget settings could not be removed. Retry.'); } })(); }} /></>}
         {dialog === 'services' && <>
           <Text accessibilityRole="header" style={s.title}>Add a widget</Text>
-          <View style={s.services}>{([{ name: 'Vercel', icon: 'vercel' }, { name: 'GitHub', icon: 'github' }, { name: 'GitHub Copilot', icon: 'copilot' }, { name: 'Reddit', icon: 'reddit' }] satisfies { name: string; icon: 'vercel' | 'github' | 'copilot' | 'reddit' }[]).map(service => <Pressable key={service.name} accessibilityRole="button" accessibilityLabel={service.name} accessibilityHint={service.icon === 'vercel' ? 'Opens Vercel setup' : 'Coming soon'} accessibilityState={{ disabled: service.icon !== 'vercel' }} disabled={service.icon !== 'vercel'} onPress={openSetup} style={[s.service, service.icon !== 'vercel' && s.dim]}><ChubbyIcon name={service.icon} size={40} /></Pressable>)}</View>
+          <View style={s.services}>{([{ name: 'Vercel', icon: 'vercel' }, { name: 'GitHub', icon: 'github' }, { name: 'GitHub Copilot', icon: 'copilot' }, { name: 'Reddit', icon: 'reddit' }] satisfies { name: string; icon: 'vercel' | 'github' | 'copilot' | 'reddit' }[]).map(service => {
+            const enabled = service.icon === 'vercel' || service.icon === 'github';
+            return <Pressable key={service.name} accessibilityRole="button" accessibilityLabel={service.name} accessibilityHint={service.icon === 'vercel' ? 'Opens Vercel setup' : service.icon === 'github' ? 'Opens GitHub Actions setup' : 'Coming soon'} accessibilityState={{ disabled: !enabled }} disabled={!enabled} onPress={() => { if (service.icon === 'github') { setDialog(null); setRoute('github-setup'); } else { openSetup(); } }} style={[s.service, !enabled && s.dim]}><ChubbyIcon name={service.icon} size={40} /></Pressable>;
+          })}</View>
         </>}
         {dialog === 'menu' && <><Text accessibilityRole="header" style={s.title}>About and help</Text><Button quiet icon="book" label="Guide" onPress={() => page('guide')} /><Button quiet icon="info" label="About" onPress={() => page('about')} /><Button quiet icon="shield" label="Privacy" onPress={() => page('privacy')} /><Button quiet icon="document" label="Terms" onPress={() => page('terms')} /></>}
         {dialog === 'disconnect' && <><Text accessibilityRole="header" style={s.title}>Disconnect Vercel?</Text><Text style={s.body}>The local credential and fetched data are removed. This does not revoke the token with Vercel.</Text><Button label="Disconnect account" onPress={() => { setToken(''); setDialog(null); void connection.disconnect().then(() => redrawWidgets()).catch(() => setFeedback('Widget data could not be cleared. Reopen Moss.')); }} /></>}
