@@ -30,7 +30,7 @@ function settingsFor(state: Connected, size: WidgetSize): WidgetSettings {
 }
 
 async function readWallet() {
-  const live = (await Promise.all(Object.values(widgetProviders).map(getWidgetInfo))).flat();
+  const live = (await Promise.all([...Object.values(widgetProviders), ...Object.values(githubWidgetProviders)].map(getWidgetInfo))).flat();
   const stored = await instances.list();
   for (const item of stored) if (!live.some(info => info.widgetId === item.widgetId)) await instances.remove(item.widgetId);
   return stored.filter(item => live.some(info => info.widgetId === item.widgetId));

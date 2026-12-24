@@ -3,7 +3,10 @@ import { ActivityIndicator, Alert, Animated, PanResponder, Pressable, Text, View
 import Svg, { Circle, Path } from 'react-native-svg';
 import type { Instance } from '../instances/repository';
 import { loadWidgetData, redrawWidgets } from '../widgets/runtime';
-import { deploymentStateLabel, type WidgetData } from '../widgets/VercelWidget';
+import { loadGitHubWidgetData } from '../github/runtime';
+import { normalizeWorkflowRunStatus } from '../github/api';
+import { deploymentStateLabel } from '../widgets/VercelWidget';
+import type { NormalizedItem } from '../providers/types';
 import { colors, fonts } from '../theme';
 import { Button, ReducedMotion, s } from './ui';
 const cardHeight = 220;
@@ -23,30 +26,73 @@ function localDateTime(timestamp: number) {
   return `${date.getMonth() + 1}/${date.getDate()} ${hour % 12 || 12}:${String(date.getMinutes()).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
 }
 
-function Card({ item, palette, manage, select }: { item: Instance; palette: (typeof cardPalettes)[number]; manage: () => void; select: () => void }) {
-  const [data, setData] = useState<WidgetData>({ items: [], updatedAt: null, message: null, disconnected: false });
-  const [refreshing, setRefreshing] = useState(false);
-  useEffect(() => { let active = true; void loadWidgetData(item.widgetId).then(value => { if (active) setData(value); }).catch(() => { if (active) setData(current => ({ ...current, message: 'Widget data could not be loaded.' })); }); return () => { active = false; }; }, [item]);
+type CardData = {
+  state: string | null;
+  projectName: string | null;
+  description: string | null;
+  createdAt: number | null;
+  updatedAt: number | null;
+  message: string | null;
+  disconnected: boolean;
+};
+
+function normalizeGitHubCard(data: { items: NormalizedItem[]; updatedAt: number | null; message: string | null; disconnected: boolean }): CardData {
   const latest = data.items[0];
-  const projectLabel = !item.projectId ? 'All projects' : latest?.projectName ?? item.projectName;
-  const stateLabel = latest
-    ? deploymentStateLabel(latest.state)
+  return {
+    state: latest?.state ?? null,
+    projectName: latest?.scopeName ?? null,
+    description: latest?.description ?? null,
+    createdAt: latest?.createdAt ?? null,
+    updatedAt: data.updatedAt,
+    message: data.message,
+    disconnected: data.disconnected,
+  };
+}
+
+function Card({ item, palette, manage, select }: { item: Instance; palette: (typeof cardPalettes)[number]; manage: () => void; select: () => void }) {
+  const isGitHub = item.service === 'github';
+  const [data, setData] = useState<CardData>({ state: null, projectName: null, description: null, createdAt: null, updatedAt: null, message: null, disconnected: false });
+  const [refreshing, setRefreshing] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const loader = isGitHub
+      ? loadGitHubWidgetData({ connectionId: item.connectionId, repoFullName: item.projectName, workflowId: item.teamName || null, branch: item.teamId }).then(normalizeGitHubCard)
+      : loadWidgetData(item.widgetId).then((v): CardData => {
+          const latest = v.items[0];
+          return { state: latest?.state ?? null, projectName: latest?.projectName ?? null, description: latest?.description ?? null, createdAt: latest?.createdAt ?? null, updatedAt: v.updatedAt, message: v.message, disconnected: v.disconnected };
+        });
+    void loader.then(value => { if (active) setData(value); }).catch(() => { if (active) setData(current => ({ ...current, message: 'Widget data could not be loaded.' })); });
+    return () => { active = false; };
+  }, [isGitHub, item]);
+  const projectLabel = !isGitHub && !item.projectId ? 'All projects' : data.projectName ?? item.projectName;
+  const stateLabel = data.state
+    ? isGitHub
+      ? (data.state === 'queued' || data.state === 'in_progress'
+          ? normalizeWorkflowRunStatus(data.state, null).label
+          : normalizeWorkflowRunStatus('completed', data.state).label)
+      : deploymentStateLabel(data.state)
     : data.disconnected
       ? 'Connect'
       : data.message
         ? 'Unavailable'
         : data.updatedAt === null
           ? 'Loading'
-          : 'No deployments';
-  const detailLabel = latest?.description
+          : isGitHub ? 'No runs yet' : 'No deployments';
+  const detailLabel = data.description
     || data.message
-    || (data.disconnected ? 'Connect Vercel to load deployments.' : data.updatedAt === null ? 'Fetching latest deployment...' : 'No production deployments yet.');
-  const timestamp = latest ? localDateTime(latest.createdAt) : data.updatedAt !== null ? localDateTime(data.updatedAt) : '';
+    || (data.disconnected ? `Connect ${isGitHub ? 'GitHub' : 'Vercel'} to load data.` : data.updatedAt === null ? 'Fetching latest status...' : isGitHub ? 'No workflow runs yet.' : 'No production deployments yet.');
+  const timestamp = data.createdAt ? localDateTime(data.createdAt) : data.updatedAt !== null ? localDateTime(data.updatedAt) : '';
 
   async function refresh() {
     setRefreshing(true);
     try {
-      setData(await loadWidgetData(item.widgetId, true));
+      const next = isGitHub
+        ? normalizeGitHubCard(await loadGitHubWidgetData({ connectionId: item.connectionId, repoFullName: item.projectName, workflowId: item.teamName || null, branch: item.teamId }, true))
+        : await loadWidgetData(item.widgetId, true).then((v): CardData => {
+            const latest = v.items[0];
+            return { state: latest?.state ?? null, projectName: latest?.projectName ?? null, description: latest?.description ?? null, createdAt: latest?.createdAt ?? null, updatedAt: v.updatedAt, message: v.message, disconnected: v.disconnected };
+          });
+      setData(next);
       await redrawWidgets();
     } catch {
       Alert.alert('Widget action unavailable', 'Open widget settings and retry.');
@@ -58,7 +104,7 @@ function Card({ item, palette, manage, select }: { item: Instance; palette: (typ
   return <Pressable onPress={select} style={{ flex: 1, paddingHorizontal: 22, paddingVertical: 18, justifyContent: 'space-between' }}>
     <View style={{ gap: 2 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text numberOfLines={1} style={{ fontFamily: fonts.title, fontSize: 12, color: palette.muted }}>Vercel</Text>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.title, fontSize: 12, color: palette.muted }}>{isGitHub ? 'GitHub Actions' : 'Vercel'}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Pressable accessibilityRole="button" accessibilityLabel="Configure this widget" onPress={manage} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
             <Svg width={18} height={18} viewBox="0 0 18 18">
