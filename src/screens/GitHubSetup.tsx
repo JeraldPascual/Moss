@@ -1,7 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Keyboard, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Keyboard, Modal, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { type WidgetConfigurationScreenProps, requestPinWidget, WidgetPreview } from 'react-native-android-widget';
 import { createGitHubApi, type GitHubRepo, type GitHubWorkflow } from '../github/api';
 import { loadGitHubWidgetData } from '../github/runtime';
@@ -36,6 +36,7 @@ export function GitHubSetup({ back, configuration, editing }: { back: () => void
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [modal, setModal] = useState<'placement' | 'remove' | null>(null);
   const [previewData, setPreviewData] = useState<GitHubWidgetData>({ items: [], updatedAt: null, message: null, disconnected: false });
 
   useEffect(() => {
@@ -191,6 +192,11 @@ export function GitHubSetup({ back, configuration, editing }: { back: () => void
       }
       return;
     }
+    setModal('placement');
+  }
+
+  async function openAndroidPlacement() {
+    if (!selectedRepo || !connectionId) return;
     const widgetName = githubWidgetProviders[size];
     try {
       await widgetBridge.put('gh-pending', JSON.stringify({
@@ -205,36 +211,24 @@ export function GitHubSetup({ back, configuration, editing }: { back: () => void
         size,
       }));
       await requestPinWidget({ widgetName });
+      setFeedback('Confirm placement in Android. Only confirmed widgets appear in the wallet.');
     } catch {
       setFeedback('Could not open Android widget placement.');
     }
   }
 
-  async function removeWidget() {
+  async function confirmRemoveWidget() {
     const widgetId = editing?.widgetId;
     if (!widgetId) return;
-    Alert.alert(
-      'Remove saved widget?',
-      'Only the selected widget settings are removed. Remove its home-screen tile through the launcher.',
-      [
-        { text: 'Keep widget', style: 'cancel' },
-        {
-          text: 'Remove this widget',
-          style: 'destructive',
-          onPress: () => {
-            void (async () => {
-              try {
-                await instances.remove(widgetId);
-                await redrawWidgets();
-                back();
-              } catch {
-                setFeedback('Widget settings could not be removed. Retry.');
-              }
-            })();
-          },
-        },
-      ]
-    );
+    try {
+      await instances.remove(widgetId);
+      await redrawWidgets();
+      setModal(null);
+      back();
+    } catch {
+      setFeedback('Widget settings could not be removed. Retry.');
+      setModal(null);
+    }
   }
 
   return (
@@ -341,12 +335,29 @@ export function GitHubSetup({ back, configuration, editing }: { back: () => void
               />
             </View>
           )}
-          <Button label={isEditing ? 'Save widget' : 'Place widget'} disabled={!selectedRepo} onPress={() => { void pinWidget(); }} />
+          <Button label={isEditing ? 'Save widget' : 'Add widget'} disabled={!selectedRepo} onPress={() => { void pinWidget(); }} />
         </>
       )}
       {feedback && <Text accessibilityLiveRegion="polite" style={s.note}>{feedback}</Text>}
-      {editing && !configuration && <Button quiet label="Remove saved widget" onPress={() => { void removeWidget(); }} />}
+      {editing && !configuration && <Button quiet label="Remove saved widget" onPress={() => setModal('remove')} />}
       <Button quiet label="Cancel" onPress={back} />
+      <Modal transparent visible={modal !== null} animationType="fade" onRequestClose={() => setModal(null)}>
+        <View style={s.shade}><View style={s.dialog} accessibilityViewIsModal><ScrollView contentContainerStyle={s.dialogContent} keyboardShouldPersistTaps="handled">
+          {modal === 'placement' && <>
+            <Text style={s.title}>Add to home screen</Text>
+            <Text style={s.body}>Android confirms placement. The launcher controls position and resizing.</Text>
+            <Button label="Open Android placement" onPress={() => { void openAndroidPlacement(); }} />
+            <Button quiet label="Done" onPress={() => { setFeedback(null); setModal(null); back(); }} />
+            {feedback && <Text style={s.note}>{feedback}</Text>}
+          </>}
+          {modal === 'remove' && <>
+            <Text style={s.title}>Remove saved widget?</Text>
+            <Text style={s.body}>Only the selected widget settings are removed. Remove its home-screen tile through the launcher.</Text>
+            <Button label="Remove this widget" onPress={() => { void confirmRemoveWidget(); }} />
+          </>}
+          <Button quiet label="Close" onPress={() => setModal(null)} />
+        </ScrollView></View></View>
+      </Modal>
     </View>
   );
 }
