@@ -1,12 +1,12 @@
 import { randomUUID } from 'expo-crypto';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Keyboard, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, Keyboard, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { type WidgetConfigurationScreenProps, requestPinWidget, WidgetPreview } from 'react-native-android-widget';
 import { createGitHubApi, type GitHubRepo, type GitHubWorkflow } from '../github/api';
 import { loadGitHubWidgetData } from '../github/runtime';
 import { githubVault } from '../github/storage';
-import { instances } from '../instances/native';
+import { instances, widgetBridge } from '../instances/native';
 import { githubWidgetProviders, isGitHubProvider, sizeForProvider } from '../instances/widget-types';
 import { type Instance, type WidgetSize } from '../instances/repository';
 import { redrawWidgets } from '../widgets/runtime';
@@ -193,10 +193,48 @@ export function GitHubSetup({ back, configuration, editing }: { back: () => void
     }
     const widgetName = githubWidgetProviders[size];
     try {
+      await widgetBridge.put('gh-pending', JSON.stringify({
+        provider: widgetName,
+        service: 'github',
+        environment: 'production',
+        connectionId,
+        teamId: branch.trim() || null,
+        teamName: selectedWorkflow?.id ?? '',
+        projectId: selectedRepo.id,
+        projectName: selectedRepo.name,
+        size,
+      }));
       await requestPinWidget({ widgetName });
     } catch {
       setFeedback('Could not open Android widget placement.');
     }
+  }
+
+  async function removeWidget() {
+    const widgetId = editing?.widgetId;
+    if (!widgetId) return;
+    Alert.alert(
+      'Remove saved widget?',
+      'Only the selected widget settings are removed. Remove its home-screen tile through the launcher.',
+      [
+        { text: 'Keep widget', style: 'cancel' },
+        {
+          text: 'Remove this widget',
+          style: 'destructive',
+          onPress: () => {
+            void (async () => {
+              try {
+                await instances.remove(widgetId);
+                await redrawWidgets();
+                back();
+              } catch {
+                setFeedback('Widget settings could not be removed. Retry.');
+              }
+            })();
+          },
+        },
+      ]
+    );
   }
 
   return (
@@ -307,6 +345,7 @@ export function GitHubSetup({ back, configuration, editing }: { back: () => void
         </>
       )}
       {feedback && <Text accessibilityLiveRegion="polite" style={s.note}>{feedback}</Text>}
+      {editing && !configuration && <Button quiet label="Remove saved widget" onPress={() => { void removeWidget(); }} />}
       <Button quiet label="Cancel" onPress={back} />
     </View>
   );
