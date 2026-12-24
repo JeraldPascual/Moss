@@ -7,7 +7,7 @@ import { createGitHubApi, type GitHubRepo, type GitHubWorkflow } from '../github
 import { loadGitHubWidgetData } from '../github/runtime';
 import { githubVault } from '../github/storage';
 import { instances } from '../instances/native';
-import { githubWidgetProviders } from '../instances/widget-types';
+import { githubWidgetProviders, isGitHubProvider, sizeForProvider } from '../instances/widget-types';
 import { type WidgetSize } from '../instances/repository';
 import { redrawWidgets } from '../widgets/runtime';
 import { GitHubWidget, type GitHubWidgetData } from '../widgets/GitHubWidget';
@@ -27,7 +27,11 @@ export function GitHubSetup({ back, configuration }: { back: () => void; configu
   const [workflows, setWorkflows] = useState<GitHubWorkflow[]>([]);
   const [selectedWorkflow, setSelectedWorkflow] = useState<GitHubWorkflow | null>(null);
   const [branch, setBranch] = useState('');
-  const [size, setSize] = useState<WidgetSize>('small');
+  const [size, setSize] = useState<WidgetSize>(() =>
+    configuration && isGitHubProvider(configuration.widgetInfo.widgetName)
+      ? sizeForProvider(configuration.widgetInfo.widgetName)
+      : 'small'
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -261,11 +265,13 @@ export function GitHubSetup({ back, configuration }: { back: () => void; configu
             placeholder="Default branch"
             placeholderTextColor={colors.muted}
           />
-          <View style={s.row}>
-            {(['small', 'medium', 'large'] as const).map(option => (
-              <Button key={option} quiet selected={size === option} label={option[0]!.toUpperCase() + option.slice(1)} onPress={() => setSize(option)} />
-            ))}
-          </View>
+          {!configuration && (
+            <View style={s.row}>
+              {(['small', 'medium', 'large'] as const).map(option => (
+                <Button key={option} quiet={size !== option} selected={size === option} label={option[0]!.toUpperCase() + option.slice(1)} onPress={() => setSize(option)} />
+              ))}
+            </View>
+          )}
           {selectedRepo && (
             <View style={{ alignItems: 'center' }}>
               <WidgetPreview
