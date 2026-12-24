@@ -1,5 +1,5 @@
 import type { WidgetTaskHandlerProps } from 'react-native-android-widget';
-import { widgetProviders } from '../instances/widget-types';
+import { isGitHubProvider, widgetProviders } from '../instances/widget-types';
 import { SampleWidget } from './SampleWidget';
 
 export async function widgetTaskHandler({
@@ -8,7 +8,7 @@ export async function widgetTaskHandler({
   renderWidget,
   clickAction,
 }: WidgetTaskHandlerProps) {
-  if (Object.values(widgetProviders).some(name => name === widgetInfo.widgetName)) {
+  if (Object.values(widgetProviders).some(name => name === widgetInfo.widgetName) || isGitHubProvider(widgetInfo.widgetName)) {
     const { instances } = await import('../instances/native');
     if (widgetAction === 'WIDGET_DELETED') { await instances.remove(widgetInfo.widgetId); return; }
     const { widgetElement, redrawWidgets } = await import('./runtime');
