@@ -6,6 +6,11 @@ const vercelWidgetProviders = [
   { size: 'medium', name: 'VercelMedium' },
   { size: 'large', name: 'VercelLarge' },
 ] as const;
+const githubWidgetProviders = [
+  { size: 'small', name: 'GitHubSmall' },
+  { size: 'medium', name: 'GitHubMedium' },
+  { size: 'large', name: 'GitHubLarge' },
+] as const;
 const widgets = {
   fonts: [
     './node_modules/@expo-google-fonts/nunito/600SemiBold/Nunito_600SemiBold.ttf',
@@ -26,6 +31,15 @@ const widgets = {
     ...vercelWidgetProviders.map(({ size, name }): WithAndroidWidgetsParams['widgets'][number] => ({
       name, label: `Vercel ${size}`,
       description: 'Production deployments from a selected Vercel scope.',
+      minWidth: size === 'large' ? '220dp' : size === 'small' ? '160dp' : '250dp',
+      minHeight: size === 'large' ? '220dp' : size === 'small' ? '160dp' : '110dp',
+      targetCellWidth: size === 'small' ? 2 : 4, targetCellHeight: size === 'large' ? 4 : 2,
+      resizeMode: 'horizontal|vertical', widgetFeatures: 'reconfigurable',
+      updatePeriodMillis: 30 * 60 * 1000,
+    })),
+    ...githubWidgetProviders.map(({ size, name }): WithAndroidWidgetsParams['widgets'][number] => ({
+      name, label: `GitHub ${size}`,
+      description: 'Workflow runs from a selected GitHub repository.',
       minWidth: size === 'large' ? '220dp' : size === 'small' ? '160dp' : '250dp',
       minHeight: size === 'large' ? '220dp' : size === 'small' ? '160dp' : '110dp',
       targetCellWidth: size === 'small' ? 2 : 4, targetCellHeight: size === 'large' ? 4 : 2,
