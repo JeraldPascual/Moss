@@ -1,23 +1,26 @@
 import { randomUUID } from 'expo-crypto';
 import * as Clipboard from 'expo-clipboard';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Keyboard, Modal, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import { type WidgetConfigurationScreenProps, requestPinWidget, WidgetPreview } from 'react-native-android-widget';
+import { type WidgetConfigurationScreenProps, getWidgetInfo, WidgetPreview } from 'react-native-android-widget';
 import { createGitHubApi, type GitHubRepo, type GitHubWorkflow } from '../github/api';
+import { restoreGitHubSelection, saveGitHubConfiguration } from '../github/configuration';
 import { loadGitHubWidgetData } from '../github/runtime';
 import { githubVault } from '../github/storage';
 import { instances, widgetBridge } from '../instances/native';
 import { githubWidgetProviders, isGitHubProvider, sizeForProvider } from '../instances/widget-types';
-import { type Instance, type WidgetSize } from '../instances/repository';
-import { redrawWidgets } from '../widgets/runtime';
+import { type Instance, type WidgetSettings, type WidgetSize } from '../instances/repository';
+import { redrawWidgets, widgetElement } from '../widgets/runtime';
 import { GitHubWidget, type GitHubWidgetData } from '../widgets/GitHubWidget';
 import { ChubbyIcon } from '../components/ChubbyIcon';
 import { colors } from '../theme';
-import { Button, s } from './ui';
+import { Button, ReducedMotion, s } from './ui';
 
 const githubApi = createGitHubApi();
+const emptyPreview: GitHubWidgetData = { items: [], updatedAt: null, message: null, disconnected: false };
 
-export function GitHubSetup({ back, configuration, editing }: { back: () => void; configuration?: WidgetConfigurationScreenProps; editing?: Instance | null }) {
+export function GitHubSetup({ back, configuration, editing, onBusyChange }: { back: () => void; onBusyChange: (busy: boolean) => void; configuration?: WidgetConfigurationScreenProps; editing?: Instance | null }) {
+  const reduced = useContext(ReducedMotion);
   const isEditing = Boolean(configuration || editing);
   const { fontScale } = useWindowDimensions();
   const [token, setToken] = useState('');
@@ -26,7 +29,7 @@ export function GitHubSetup({ back, configuration, editing }: { back: () => void
   const [repos, setRepos] = useState<GitHubRepo[]>([]);
   const [selectedRepo, setSelectedRepo] = useState<GitHubRepo | null>(null);
   const [workflows, setWorkflows] = useState<GitHubWorkflow[]>([]);
-  const [selectedWorkflow, setSelectedWorkflow] = useState<GitHubWorkflow | null>(null);
+  const [selectedWorkflowId, setSelectedWorkflowId] = useState<string | null>(null);
   const [branch, setBranch] = useState('');
   const [size, setSize] = useState<WidgetSize>(() =>
     configuration && isGitHubProvider(configuration.widgetInfo.widgetName)
@@ -34,60 +37,74 @@ export function GitHubSetup({ back, configuration, editing }: { back: () => void
       : editing?.size ?? 'small'
   );
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [workflowsLoading, setWorkflowsLoading] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [modal, setModal] = useState<'placement' | 'remove' | null>(null);
-  const [previewData, setPreviewData] = useState<GitHubWidgetData>({ items: [], updatedAt: null, message: null, disconnected: false });
+  const [previewData, setPreviewData] = useState<GitHubWidgetData>(emptyPreview);
+
+  useEffect(() => { onBusyChange(saving || loading); return () => onBusyChange(false); }, [saving, loading, onBusyChange]);
+
+  const missingWorkflow = !workflowsLoading && selectedWorkflowId !== null && !workflows.some(workflow => workflow.id === selectedWorkflowId);
+  const draft: WidgetSettings | null = selectedRepo && connectionId ? {
+    service: 'github', environment: 'production', connectionId, teamId: branch.trim() || null,
+    teamName: selectedWorkflowId ?? '', projectId: selectedRepo.id, projectName: selectedRepo.name, size,
+  } : null;
 
   useEffect(() => {
     let active = true;
+    const request = new AbortController();
     void (async () => {
       try {
+        await widgetBridge.remove('gh-pending');
         const saved = await githubVault.read();
-        if (!saved) return;
-        const signal = new AbortController().signal;
+        if (!saved || !active) return;
+        const instance = configuration ? await instances.get(configuration.widgetInfo.widgetId) : editing ?? null;
         const [login, repoList] = await Promise.all([
-          githubApi.account(saved.token, signal),
-          githubApi.repos(saved.token, signal),
+          githubApi.account(saved.token, request.signal), githubApi.repos(saved.token, request.signal),
         ]);
         if (!active) return;
-        setConnectionId(saved.id);
-        setAccount(login);
-        setRepos(repoList);
-        const first = repoList[0] ?? null;
-        setSelectedRepo(first);
-        setBranch(first?.defaultBranch ?? '');
+        const selection = restoreGitHubSelection({ repos: repoList, instance, connectionId: saved.id });
+        setConnectionId(saved.id); setAccount(login); setRepos(repoList);
+        setSelectedRepo(selection.kind === 'ready' ? selection.repo : null);
+        setSelectedWorkflowId(selection.kind === 'ready' ? selection.workflowId : null);
+        setBranch(selection.kind === 'ready' ? selection.branch : '');
+        setWorkflowsLoading(selection.kind === 'ready');
+        setError(selection.kind === 'unavailable' ? selection.message : null);
       } catch (e) {
         if (active) setError(e instanceof Error ? e.message : 'GitHub access could not be restored.');
-      } finally {
-        if (active) setLoading(false);
-      }
+      } finally { if (active) setLoading(false); }
     })();
-    return () => { active = false; };
-  }, []);
+    return () => { active = false; request.abort(); };
+  }, [attempt, configuration, editing]);
 
   useEffect(() => {
     if (!connectionId || !selectedRepo) return;
     let active = true;
+    const request = new AbortController();
     void (async () => {
       try {
         const saved = await githubVault.read();
-        if (!saved) return;
-        const wf = await githubApi.workflows(saved.token, selectedRepo.name, new AbortController().signal);
-        if (active) setWorkflows(wf);
-      } catch {
-        if (active) setWorkflows([]);
-      }
-      const data = await loadGitHubWidgetData({
-        connectionId,
-        repoFullName: selectedRepo.name,
-        workflowId: selectedWorkflow?.id ?? null,
-        branch: branch.trim() || null,
-      }, false);
-      if (active) setPreviewData(data);
+        if (!saved || saved.id !== connectionId) throw new Error('GitHub connection changed. Reopen setup.');
+        const list = await githubApi.workflows(saved.token, selectedRepo.name, request.signal);
+        if (active) setWorkflows(list);
+      } catch (e) {
+        if (active) { setWorkflows([]); setError(e instanceof Error ? e.message : 'Workflows could not be loaded.'); }
+      } finally { if (active) setWorkflowsLoading(false); }
     })();
+    return () => { active = false; request.abort(); };
+  }, [connectionId, selectedRepo]);
+
+  useEffect(() => {
+    if (!connectionId || !selectedRepo || workflowsLoading || missingWorkflow) return;
+    let active = true;
+    void loadGitHubWidgetData({ connectionId, repoFullName: selectedRepo.name, workflowId: selectedWorkflowId, branch: branch.trim() || null })
+      .then(data => { if (active) setPreviewData(data); })
+      .catch(() => { if (active) setError('Workflow preview could not be loaded. Retry setup.'); });
     return () => { active = false; };
-  }, [connectionId, selectedRepo, selectedWorkflow, branch]);
+  }, [connectionId, selectedRepo, selectedWorkflowId, branch, workflowsLoading, missingWorkflow]);
 
   async function pasteToken() {
     setFeedback(null);
@@ -120,7 +137,7 @@ export function GitHubSetup({ back, configuration, editing }: { back: () => void
       setAccount(login);
       setRepos(repoList);
       const first = repoList[0] ?? null;
-      setSelectedRepo(first);
+      setSelectedRepo(first); setSelectedWorkflowId(null); setWorkflowsLoading(!!first);
       setBranch(first?.defaultBranch ?? '');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not connect to GitHub.');
@@ -130,91 +147,49 @@ export function GitHubSetup({ back, configuration, editing }: { back: () => void
   }
 
   async function disconnect() {
-    setLoading(true);
-    setError(null);
+    setLoading(true); setError(null);
+    setPreviewData({ items: [], updatedAt: null, message: 'Connect GitHub', disconnected: true });
     try {
       await githubVault.clear();
-      setConnectionId(null);
-      setAccount(null);
-      setRepos([]);
-      setSelectedRepo(null);
-      setWorkflows([]);
-      setSelectedWorkflow(null);
-      setBranch('');
-    } finally {
-      setLoading(false);
-    }
+      setConnectionId(null); setAccount(null); setRepos([]); setSelectedRepo(null);
+      setWorkflows([]); setSelectedWorkflowId(null); setBranch('');
+      await redrawWidgets();
+    } catch { setError('GitHub disconnect could not finish. Retry to remove saved access and update the widgets.'); }
+    finally { setLoading(false); }
   }
 
   async function pinWidget() {
-    if (!selectedRepo || !connectionId) return;
-    if (isEditing) {
-      const widgetId = configuration?.widgetInfo.widgetId ?? editing?.widgetId;
-      if (!widgetId) return;
-      try {
-        await instances.save({
-          widgetId,
-          provider: githubWidgetProviders[size],
-          service: 'github',
-          environment: 'production',
-          connectionId,
-          teamId: branch.trim() || null,
-          teamName: selectedWorkflow?.id ?? '',
-          projectId: selectedRepo.id,
-          projectName: selectedRepo.name,
-          size,
-        });
-        await redrawWidgets(widgetId);
-        if (configuration) {
-          configuration.renderWidget(
-            <GitHubWidget
-              settings={{
-                service: 'github',
-                environment: 'production',
-                connectionId,
-                teamId: branch.trim() || null,
-                teamName: selectedWorkflow?.id ?? '',
-                projectId: selectedRepo.id,
-                projectName: selectedRepo.name,
-                size,
-              }}
-              data={previewData}
-              width={configuration.widgetInfo.width}
-              height={configuration.widgetInfo.height}
-              fontScale={configuration.widgetInfo.screenInfo.fontScale}
-              widgetId={widgetId}
-            />
-          );
-        }
-        back();
-      } catch {
-        setFeedback('Could not save GitHub widget settings.');
-      }
-      return;
-    }
-    setModal('placement');
+    if (!draft || loading || saving || workflowsLoading || missingWorkflow || error) return;
+    if (!isEditing) { setModal('placement'); return; }
+    const widgetId = configuration?.widgetInfo.widgetId ?? editing?.widgetId;
+    const provider = configuration?.widgetInfo.widgetName ?? editing?.provider;
+    if (!widgetId || !provider || !isGitHubProvider(provider)) return;
+    setSaving(true); setFeedback(null);
+    try {
+      if ((await githubVault.read())?.id !== draft.connectionId) throw new Error('Connection changed');
+      await saveGitHubConfiguration({
+        instance: { ...draft, widgetId, provider }, save: instances.save,
+        exists: async value => !!configuration || (await getWidgetInfo(value.provider)).some(info => info.widgetId === value.widgetId),
+        render: async () => {
+          if (configuration) configuration.renderWidget(await widgetElement(configuration.widgetInfo, true));
+          else await redrawWidgets(widgetId);
+        },
+        finish: configuration?.setResult,
+      });
+      if (!configuration) back();
+    } catch { setFeedback('Could not finish saving GitHub widget settings. Check access and retry.'); }
+    finally { setSaving(false); }
   }
 
   async function openAndroidPlacement() {
-    if (!selectedRepo || !connectionId) return;
-    const widgetName = githubWidgetProviders[size];
+    if (!draft || saving) return;
+    setSaving(true);
     try {
-      await widgetBridge.put('gh-pending', JSON.stringify({
-        provider: widgetName,
-        service: 'github',
-        environment: 'production',
-        connectionId,
-        teamId: branch.trim() || null,
-        teamName: selectedWorkflow?.id ?? '',
-        projectId: selectedRepo.id,
-        projectName: selectedRepo.name,
-        size,
-      }));
-      await requestPinWidget({ widgetName });
-      setFeedback('Confirm placement in Android. Only confirmed widgets appear in the wallet.');
-    } catch {
-      setFeedback('Could not open Android widget placement.');
-    }
+      if ((await githubVault.read())?.id !== draft.connectionId) throw new Error('Connection changed');
+      const accepted = await widgetBridge.pin(githubWidgetProviders[size], JSON.stringify(draft));
+      setFeedback(accepted ? 'Confirm placement in Android. Only confirmed widgets appear in the wallet.' : 'Use the home-screen widget picker, then choose Moss and a GitHub widget.');
+    } catch { setFeedback('Could not open Android widget placement. Try the home-screen widget picker.'); }
+    finally { setSaving(false); }
   }
 
   async function confirmRemoveWidget() {
@@ -258,35 +233,36 @@ export function GitHubSetup({ back, configuration, editing }: { back: () => void
           />
           <Button quiet label="Paste from clipboard" onPress={() => { void pasteToken(); }} />
           <Text style={s.note}>Grant Actions: Read and Metadata: Read. Stored locally in Android-backed secure storage.</Text>
-          {error && <Text accessibilityLiveRegion="polite" style={s.error}>{error}</Text>}
           <Button label="Connect GitHub" disabled={!token.trim()} onPress={() => { void connect(); }} />
         </>
       ) : (
         <>
           <View style={s.header}>
             <Text style={s.title}>{account ?? 'Connected'}</Text>
-            <Button quiet label="Disconnect" onPress={() => { void disconnect(); }} />
+            <Button quiet label="Disconnect" disabled={saving} onPress={() => { void disconnect(); }} />
           </View>
           <Text style={s.title}>Repository</Text>
-          {repos.slice(0, 6).map(repo => (
+          {repos.map(repo => (
             <Button
               key={repo.id}
               quiet
               selected={selectedRepo?.id === repo.id}
               label={repo.name}
               onPress={() => {
+                if (selectedRepo?.id === repo.id) return;
+                setPreviewData(emptyPreview);
                 setSelectedRepo(repo);
-                setSelectedWorkflow(null);
+                setSelectedWorkflowId(null); setError(null); setWorkflows([]); setWorkflowsLoading(true);
                 setBranch(repo.defaultBranch);
               }}
             />
           ))}
-          {selectedRepo && workflows.length > 0 && (
+          {selectedRepo && !workflowsLoading && (
             <>
               <Text style={s.title}>Workflow (optional)</Text>
-              <Button quiet selected={selectedWorkflow === null} label="All workflows" onPress={() => setSelectedWorkflow(null)} />
-              {workflows.slice(0, 5).map(wf => (
-                <Button key={wf.id} quiet selected={selectedWorkflow?.id === wf.id} label={wf.name} onPress={() => setSelectedWorkflow(wf)} />
+              <Button quiet selected={selectedWorkflowId === null} label="All workflows" onPress={() => { setPreviewData(emptyPreview); setSelectedWorkflowId(null); setError(null); }} />
+              {workflows.map(wf => (
+                <Button key={wf.id} quiet selected={selectedWorkflowId === wf.id} label={wf.name} onPress={() => { setPreviewData(emptyPreview); setSelectedWorkflowId(wf.id); setError(null); }} />
               ))}
             </>
           )}
@@ -297,8 +273,8 @@ export function GitHubSetup({ back, configuration, editing }: { back: () => void
             autoCapitalize="none"
             autoCorrect={false}
             value={branch}
-            onChangeText={setBranch}
-            placeholder="Default branch"
+            onChangeText={value => { setPreviewData(emptyPreview); setBranch(value); }}
+            placeholder="All branches"
             placeholderTextColor={colors.muted}
           />
           {!isEditing && (
@@ -308,23 +284,14 @@ export function GitHubSetup({ back, configuration, editing }: { back: () => void
               ))}
             </View>
           )}
-          {selectedRepo && (
+          {draft && (
             <View style={{ alignItems: 'center' }}>
               <WidgetPreview
                 width={size === 'small' ? 176 : 320}
                 height={size === 'large' ? 420 : 180}
                 renderWidget={({ width, height }) => (
                   <GitHubWidget
-                    settings={{
-                      service: 'vercel',
-                      environment: 'production',
-                      connectionId,
-                      teamId: null,
-                      teamName: account ?? '',
-                      projectId: selectedRepo.id,
-                      projectName: selectedRepo.name,
-                      size,
-                    }}
+                    settings={draft}
                     data={previewData}
                     width={width}
                     height={height}
@@ -335,19 +302,22 @@ export function GitHubSetup({ back, configuration, editing }: { back: () => void
               />
             </View>
           )}
-          <Button label={isEditing ? 'Save widget' : 'Add widget'} disabled={!selectedRepo} onPress={() => { void pinWidget(); }} />
+          <Button label={isEditing ? 'Save widget' : 'Add widget'} disabled={!draft || saving || workflowsLoading || missingWorkflow || !!error} onPress={() => { void pinWidget(); }} />
         </>
       )}
+      {workflowsLoading && <ActivityIndicator accessibilityLabel="Loading workflows" color={colors.forest} />}
+      {missingWorkflow && <Text accessibilityLiveRegion="polite" style={s.error}>The saved workflow is unavailable. Choose an accessible workflow or All workflows before saving.</Text>}
+      {error && <><Text accessibilityLiveRegion="polite" style={s.error}>{error}</Text><Button quiet label="Retry setup" disabled={loading || saving} onPress={() => { setError(null); setLoading(true); setAttempt(value => value + 1); }} /></>}
       {feedback && <Text accessibilityLiveRegion="polite" style={s.note}>{feedback}</Text>}
-      {editing && !configuration && <Button quiet label="Remove saved widget" onPress={() => setModal('remove')} />}
-      <Button quiet label="Cancel" onPress={back} />
-      <Modal transparent visible={modal !== null} animationType="fade" onRequestClose={() => setModal(null)}>
+      {editing && !configuration && <Button quiet label="Remove saved widget" disabled={saving} onPress={() => setModal('remove')} />}
+      <Button quiet label="Cancel" disabled={saving} onPress={back} />
+      <Modal transparent visible={modal !== null} animationType={reduced ? 'none' : 'fade'} onRequestClose={() => { if (!saving) setModal(null); }}>
         <View style={s.shade}><View style={s.dialog} accessibilityViewIsModal><ScrollView contentContainerStyle={s.dialogContent} keyboardShouldPersistTaps="handled">
           {modal === 'placement' && <>
             <Text style={s.title}>Add to home screen</Text>
             <Text style={s.body}>Android confirms placement. The launcher controls position and resizing.</Text>
-            <Button label="Open Android placement" onPress={() => { void openAndroidPlacement(); }} />
-            <Button quiet label="Done" onPress={() => { setFeedback(null); setModal(null); back(); }} />
+            <Button label="Open Android placement" disabled={saving} onPress={() => { void openAndroidPlacement(); }} />
+            <Button quiet label="Done" disabled={saving} onPress={() => { setFeedback(null); setModal(null); back(); }} />
             {feedback && <Text style={s.note}>{feedback}</Text>}
           </>}
           {modal === 'remove' && <>
@@ -355,7 +325,7 @@ export function GitHubSetup({ back, configuration, editing }: { back: () => void
             <Text style={s.body}>Only the selected widget settings are removed. Remove its home-screen tile through the launcher.</Text>
             <Button label="Remove this widget" onPress={() => { void confirmRemoveWidget(); }} />
           </>}
-          <Button quiet label="Close" onPress={() => setModal(null)} />
+          <Button quiet label="Close" disabled={saving} onPress={() => setModal(null)} />
         </ScrollView></View></View>
       </Modal>
     </View>

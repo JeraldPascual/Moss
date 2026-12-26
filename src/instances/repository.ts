@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { githubWidgetProviders, sizeForProvider, widgetProviders, widgetSizes } from './widget-types';
+import { githubWidgetProviders, isGitHubProvider, sizeForProvider, widgetProviders, widgetSizes } from './widget-types';
 export { widgetProviders, widgetSizes } from './widget-types';
 export type { WidgetProvider, WidgetSize } from './widget-types';
 export const settingsSchema = z.object({
@@ -24,7 +24,7 @@ export function createInstances(store: LocalStore) {
       if (!info || !provider?.success) return null;
       const raw = await store.get(`instance:${id}`);
       if (raw !== null) return instanceSchema.parse(JSON.parse(raw));
-      return instanceSchema.parse({ widgetId: id, provider: provider.data, connectionId: 'unconfigured', teamId: null, teamName: 'Token default scope', projectId: null, projectName: 'All projects', size: sizeForProvider(provider.data), service: 'vercel', environment: 'production' });
+      return instanceSchema.parse({ widgetId: id, provider: provider.data, connectionId: 'unconfigured', teamId: null, teamName: 'Token default scope', projectId: null, projectName: 'All projects', size: sizeForProvider(provider.data), service: isGitHubProvider(provider.data) ? 'github' : 'vercel', environment: 'production' });
     },
     async list() {
       const values = await Promise.all((await store.keys('instance:')).map(key => store.get(key)));

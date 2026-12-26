@@ -38,3 +38,9 @@ test('a large provider without saved settings gets a large independent instance'
   const target = await createInstances(localStore()).editTarget(9, [{ widgetId: 9, widgetName: widgetProviders.large }]);
   expect(target).toMatchObject({ widgetId: 9, provider: widgetProviders.large, size: 'large' });
 });
+
+
+test('an unconfigured GitHub tile retains its service and provider during editing', async () => {
+  const target = await createInstances(localStore()).editTarget(42, [{ widgetId: 42, widgetName: 'GitHubMedium' }]);
+  expect(target).toMatchObject({ widgetId: 42, service: 'github', provider: 'GitHubMedium', size: 'medium', connectionId: 'unconfigured' });
+});

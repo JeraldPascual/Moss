@@ -1,10 +1,11 @@
 import { getWidgetInfo, requestWidgetUpdateById, type WidgetInfo } from 'react-native-android-widget';
 import { instances, widgetBridge } from '../instances/native';
 import { githubWidgetProviders, isGitHubProvider, widgetProviders } from '../instances/widget-types';
+import { loadConfiguredGitHubWidget } from '../github/configuration';
 import { loadGitHubWidgetData } from '../github/runtime';
 import { secureVault } from '../vercel/storage';
 import { createWidgetData } from './data';
-import { GitHubWidget, type GitHubWidgetData } from './GitHubWidget';
+import { GitHubWidget } from './GitHubWidget';
 import { VercelWidget, type WidgetData } from './VercelWidget';
 
 const widgetData = createWidgetData({ store: widgetBridge, credentials: () => secureVault.read() });
@@ -16,38 +17,8 @@ export async function loadWidgetData(id: number, manual = false): Promise<Widget
 export async function widgetElement(info: WidgetInfo, manual = false) {
   const instance = await instances.get(info.widgetId);
   if (isGitHubProvider(info.widgetName)) {
-    let activeInstance = instance;
-    if (!activeInstance) {
-      try {
-        const pendingRaw = await widgetBridge.get('gh-pending');
-        if (pendingRaw) {
-          const pending = JSON.parse(pendingRaw) as Omit<NonNullable<typeof instance>, 'widgetId'>;
-          if (pending.provider === info.widgetName) {
-            activeInstance = { ...pending, widgetId: info.widgetId };
-            await instances.save(activeInstance);
-            await widgetBridge.remove('gh-pending');
-          }
-        }
-      } catch {
-        // Ignore malformed pending draft and fall through to Connect GitHub.
-      }
-    }
-    const settings = activeInstance ?? { connectionId: 'none', teamId: null, teamName: '', projectId: null, projectName: 'Set up GitHub', size: 'small', service: 'vercel', environment: 'production' } satisfies Parameters<typeof GitHubWidget>[0]['settings'];
-    let data: GitHubWidgetData;
-    if (!activeInstance) {
-      data = { items: [], updatedAt: null, message: 'Connect GitHub', disconnected: true };
-    } else {
-      try {
-        data = await loadGitHubWidgetData({
-          connectionId: activeInstance.connectionId,
-          repoFullName: activeInstance.projectName,
-          workflowId: activeInstance.teamName || null,
-          branch: activeInstance.teamId,
-        }, manual);
-      } catch {
-        data = { items: [], updatedAt: null, message: 'Local data unavailable. Open Moss.', disconnected: false };
-      }
-    }
+    const { instance: activeInstance, data } = await loadConfiguredGitHubWidget({ widgetId: info.widgetId, getInstance: instances.get, load: loadGitHubWidgetData, manual });
+    const settings = activeInstance ?? { connectionId: 'none', teamId: null, teamName: '', projectId: null, projectName: 'Set up GitHub', size: 'small', service: 'github', environment: 'production' } satisfies Parameters<typeof GitHubWidget>[0]['settings'];
     return <GitHubWidget settings={settings} data={data} width={info.width} height={info.height} fontScale={info.screenInfo.fontScale} widgetId={info.widgetId} />;
   }
   const settings = instance ?? { connectionId: 'none', teamId: null, teamName: '', projectId: null, projectName: 'Set up widget', size: 'small', service: 'vercel', environment: 'production' } satisfies Parameters<typeof VercelWidget>[0]['settings'];
