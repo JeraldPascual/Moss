@@ -1,6 +1,6 @@
 # Contributing to Moss
 
-Contributions should preserve Moss's local-only credential handling, independent widget settings, and production-only Vercel scope.
+Contributions should preserve Moss's local-only credential handling, independent widget settings, production-only Vercel scope, and GitHub Actions repository/workflow/branch filters.
 
 ## Development setup
 
@@ -18,6 +18,14 @@ bun test
 For Android changes, also run `bun run prebuild` and `bun run export:android`. The [CI workflow](.github/workflows/ci.yml) runs these source checks and exports the Android JavaScript bundle. It does not compile or device-test an APK. Native changes also require native compilation and launcher testing before release.
 
 After changing runtime dependencies, run `bun run notices`. The command updates the license catalog shown in Moss under **About and help > Open-source notices**. APK builds also include the Nunito font license.
+
+## Widget checks
+
+Check changes to setup and persistence through both app-initiated placement and Android's widget picker. Verify two independent instances, cancellation, saved filters after reopening setup, provider-specific disconnect, and explicit configuration after reconnecting.
+
+To check background refresh, leave a connected widget on the home screen with network access. Record its Updated time, keep Moss closed without force-stopping it, and wait at least 30 minutes without tapping Refresh. Android can delay the callback. Record the device, launcher, elapsed time, and whether the timestamp changes. Use the timestamp rather than expecting the provider's latest run to change.
+
+Report source checks, native compilation, and observed device behavior separately. Current validation coverage is recorded in [README](README.md#validation-status).
 
 ## Branches and pull requests
 
