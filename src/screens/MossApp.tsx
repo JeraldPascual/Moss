@@ -194,7 +194,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
         </View>}
       </> : <>
         <Button quiet label="Back to widgets" disabled={saving} onPress={cancelSetup} />
-        {route === 'github-setup' ? <GitHubSetup back={cancelSetup} configuration={configuration} editing={editing} /> : route === 'setup' ? <>
+        {route === 'github-setup' ? <GitHubSetup key={configuration?.widgetInfo.widgetId ?? editing?.widgetId ?? 'new-github'} back={() => { if (configuration) configuration.setResult('cancel'); else { setEditing(null); setRoute('catalog'); } void reloadWallet(); }} configuration={configuration} editing={editing} onBusyChange={setSaving} /> : route === 'setup' ? <>
           <View style={s.serviceHeading}><ChubbyIcon name="vercel" size={36} /><Text accessibilityRole="header" style={[s.heading, { marginTop: 0 }]}>Vercel</Text><Text style={s.body}>Deployment widgets</Text></View>
           {state.kind === 'connected' ? <ResourceSetup state={state} connection={connection} size={size} changeSize={setSize} choose={setDialog} save={() => { void save(); }} editing={!!editing || !!configuration} saving={saving} ready={draftReady && (!editing || editing.connectionId === state.connectionId)} configurePreview={() => scroll.current?.scrollTo({ y: 0, animated: !reduced })} feedback={setFeedback} retryResources={retryResources} />
             : state.kind === 'disconnected' ? <>

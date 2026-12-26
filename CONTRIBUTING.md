@@ -15,7 +15,7 @@ bun run lint
 bun test
 ```
 
-For Android changes, also run `bun run prebuild` and `bun run export:android`. The [CI workflow](.github/workflows/ci.yml) runs these checks and builds an Android debug APK.
+For Android changes, also run `bun run prebuild` and `bun run export:android`. The [CI workflow](.github/workflows/ci.yml) runs these source checks and exports the Android JavaScript bundle. It does not compile or device-test an APK. Native changes also require native compilation and launcher testing before release.
 
 After changing runtime dependencies, run `bun run notices`. The command updates the license catalog shown in Moss under **About and help > Open-source notices**. APK builds also include the Nunito font license.
 

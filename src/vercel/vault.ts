@@ -1,8 +1,12 @@
 import { credentialSchema, type Vault } from './connection';
 export type SecretStore = { getItemAsync(key: string): Promise<string | null>; setItemAsync(key: string, value: string): Promise<void>; deleteItemAsync(key: string): Promise<void> };
 export type Revocations = { get(key: string): Promise<string | null>; keys(prefix: string): Promise<string[]>; remove(key: string): Promise<void>; revoke(connectionId: string): Promise<void> };
-const key = 'moss.vercel.connection';
-export function createSecureVault(secrets: SecretStore, revocations: Revocations) {
+const storageScopes = {
+  vercel: { key: 'moss.vercel.connection', cache: 'cache:', cooldown: 'cooldown:' },
+  github: { key: 'moss.github.connection', cache: 'gh-cache:', cooldown: 'gh-cooldown:' },
+};
+export function createSecureVault(secrets: SecretStore, revocations: Revocations, service: keyof typeof storageScopes = 'vercel') {
+  const { key, cache, cooldown } = storageScopes[service];
   let writes: Promise<void> = Promise.resolve();
   const listeners = new Set<(id: string | null) => void>();
   function serialize(work: () => Promise<void>) {
@@ -32,9 +36,15 @@ export function createSecureVault(secrets: SecretStore, revocations: Revocations
           let input: unknown;
           try { input = JSON.parse(raw); } catch { input = null; }
           const parsed = credentialSchema.safeParse(input);
-          if (parsed.success) await revocations.revoke(parsed.data.id);
-          else for (const cacheKey of await revocations.keys('cache:')) await revocations.remove(cacheKey);
+          if (parsed.success) {
+            await revocations.revoke(parsed.data.id);
+            for (const cacheKey of await revocations.keys(`${cache}${parsed.data.id}:`)) await revocations.remove(cacheKey);
+            await revocations.remove(`${cooldown}${parsed.data.id}`);
+          } else {
+            for (const prefix of [cache, cooldown]) for (const cacheKey of await revocations.keys(prefix)) await revocations.remove(cacheKey);
+          }
         }
+        if (service === 'github') await revocations.remove('gh-pending');
         await secrets.deleteItemAsync(key);
         listeners.forEach(listener => listener(null));
       });
