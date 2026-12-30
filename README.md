@@ -23,7 +23,7 @@ Vercel supports production deployments. GitHub supports Actions workflow runs. C
 
 Widget settings and cached provider details stay in private app storage. Disconnecting Moss removes the local credential and cached data. It does not revoke the token at the provider. Revoke unused tokens in Vercel or GitHub settings.
 
-Android controls widget placement and background update timing. Updates are not real-time.
+Android controls widget placement and background update timing. Moss schedules a WorkManager background check every 15 minutes when connected and while widgets exist (12-minute idle freshness window), plus a 2-minute follow-up check (90-second freshness window) while a deployment or workflow run is actively building, queued, or running, capped at 30 minutes from creation. Opening or resuming Moss refreshes caches older than 1 minute, and the wallet screen polls every 60 seconds when active or every 5 minutes when idle. Device battery savers can still delay background delivery. Updates are not real-time.
 
 The latest published release is [v1.1.0](https://github.com/JeraldPascual/Moss/releases/tag/v1.1.0). Source changes after that tag require separate validation and a new release before appearing in the downloadable APK.
 

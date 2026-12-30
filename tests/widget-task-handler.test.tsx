@@ -6,8 +6,9 @@ import { Children, isValidElement, type ReactNode } from 'react';
 mock.module('react-native-android-widget', () => Object.fromEntries(['FlexWidget', 'TextWidget', 'OverlapWidget', 'SvgWidget'].map(name => [name, Object.assign(() => null, { __name__: name, convertProps: (props: unknown) => props })])));
 const widgetElement = mock(async () => null);
 const redrawWidgets = mock(async () => {});
+const syncRefreshSchedule = mock(async () => {});
 mock.module('../src/instances/native', () => ({ instances: { remove: mock(async () => {}) } }));
-mock.module('../src/widgets/runtime', () => ({ widgetElement, redrawWidgets }));
+mock.module('../src/widgets/runtime', () => ({ widgetElement, redrawWidgets, syncRefreshSchedule }));
 
 const { widgetTaskHandler } = await import('../src/widgets/task-handler');
 const { SampleWidget } = await import('../src/widgets/SampleWidget');

@@ -68,6 +68,18 @@ describe('authorized persistent widget cache', () => {
     const f = fixture(); f.store.data.set(cacheKey(scope), '{broken');
     expect((await f.service.get(scope)).items).toHaveLength(1);
   });
+  test('auto-refresh uses 12m idle TTL, 90s active TTL, and respects maxAgeMs', async () => {
+    let state = 'BUILDING';
+    const f = fixture(async () => Response.json({ deployments: [{ ...deployment, state }] }));
+    await f.service.get(scope); expect(f.calls()).toBe(1);
+    f.advance(60_000); await f.service.get(scope); expect(f.calls()).toBe(1);
+    f.advance(30_000); await f.service.get(scope); expect(f.calls()).toBe(2);
+    state = 'READY';
+    f.advance(90_000); await f.service.get(scope); expect(f.calls()).toBe(3);
+    f.advance(11 * 60_000); await f.service.get(scope); expect(f.calls()).toBe(3);
+    f.advance(60_000); await f.service.get(scope); expect(f.calls()).toBe(4);
+    f.advance(60_000); await f.service.get(scope, false, 60_000); expect(f.calls()).toBe(5);
+  });
   test('dashboard actions allow only clean Vercel HTTPS URLs', () => {
     expect(dashboardUrl(deployment.inspectorUrl)).toBe(deployment.inspectorUrl);
     for (const url of ['https://evil.com', 'https://vercel.com.evil.com/x', 'https://vercel.com@evil.com', 'http://vercel.com', 'https://vercel.com/x?token=secret', 'javascript:alert(1)']) expect(dashboardUrl(url)).toBeNull();

@@ -1,8 +1,9 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, PanResponder, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, AppState, PanResponder, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import type { Instance } from '../instances/repository';
 import { loadWidgetData, redrawWidgets } from '../widgets/runtime';
+import { FOREGROUND_ACTIVE_INTERVAL_MS, FOREGROUND_IDLE_INTERVAL_MS, FOREGROUND_RESUME_TTL_MS, hasActiveItem } from '../widgets/refresh-policy';
 import { loadGitHubWidgetData } from '../github/runtime';
 import { normalizeWorkflowRunStatus } from '../github/api';
 import { deploymentStateLabel } from '../widgets/VercelWidget';
@@ -49,21 +50,38 @@ function normalizeGitHubCard(data: { items: NormalizedItem[]; updatedAt: number 
   };
 }
 
-function Card({ item, palette, manage, select }: { item: Instance; palette: (typeof cardPalettes)[number]; manage: () => void; select: () => void }) {
+function Card({ item, palette, manage, select, refreshTick, refreshMaxAgeMs, onActiveChange }: {
+  item: Instance;
+  palette: (typeof cardPalettes)[number];
+  manage: () => void;
+  select: () => void;
+  refreshTick: number;
+  refreshMaxAgeMs: number;
+  onActiveChange: (widgetId: number, active: boolean) => void;
+}) {
   const isGitHub = item.service === 'github';
   const [data, setData] = useState<CardData>({ state: null, projectName: null, description: null, createdAt: null, updatedAt: null, message: null, disconnected: false });
   const [refreshing, setRefreshing] = useState(false);
   useEffect(() => {
     let active = true;
     const loader = isGitHub
-      ? loadGitHubWidgetData({ connectionId: item.connectionId, repoFullName: item.projectName, workflowId: item.teamName || null, branch: item.teamId }).then(normalizeGitHubCard)
-      : loadWidgetData(item.widgetId).then((v): CardData => {
+      ? loadGitHubWidgetData({ connectionId: item.connectionId, repoFullName: item.projectName, workflowId: item.teamName || null, branch: item.teamId }, false, refreshMaxAgeMs)
+          .then(v => ({ card: normalizeGitHubCard(v), isActive: hasActiveItem(v.items, Date.now()) }))
+      : loadWidgetData(item.widgetId, false, refreshMaxAgeMs).then(v => {
           const latest = v.items[0];
-          return { state: latest?.state ?? null, projectName: latest?.projectName ?? null, description: latest?.description ?? null, createdAt: latest?.createdAt ?? null, updatedAt: v.updatedAt, message: v.message, disconnected: v.disconnected };
+          return {
+            card: { state: latest?.state ?? null, projectName: latest?.projectName ?? null, description: latest?.description ?? null, createdAt: latest?.createdAt ?? null, updatedAt: v.updatedAt, message: v.message, disconnected: v.disconnected } satisfies CardData,
+            isActive: hasActiveItem(v.items, Date.now()),
+          };
         });
-    void loader.then(value => { if (active) setData(value); }).catch(() => { if (active) setData(current => ({ ...current, message: 'Widget data could not be loaded.' })); });
+    void loader.then(value => {
+      if (active) {
+        setData(value.card);
+        onActiveChange(item.widgetId, value.isActive);
+      }
+    }).catch(() => { if (active) setData(current => ({ ...current, message: 'Widget data could not be loaded.' })); });
     return () => { active = false; };
-  }, [isGitHub, item]);
+  }, [isGitHub, item, onActiveChange, refreshMaxAgeMs, refreshTick]);
   const projectLabel = !isGitHub && !item.projectId ? 'All projects' : data.projectName ?? item.projectName;
   const stateLabel = data.state
     ? isGitHub
@@ -87,12 +105,17 @@ function Card({ item, palette, manage, select }: { item: Instance; palette: (typ
     setRefreshing(true);
     try {
       const next = isGitHub
-        ? normalizeGitHubCard(await loadGitHubWidgetData({ connectionId: item.connectionId, repoFullName: item.projectName, workflowId: item.teamName || null, branch: item.teamId }, true))
-        : await loadWidgetData(item.widgetId, true).then((v): CardData => {
+        ? await loadGitHubWidgetData({ connectionId: item.connectionId, repoFullName: item.projectName, workflowId: item.teamName || null, branch: item.teamId }, true)
+            .then(v => ({ card: normalizeGitHubCard(v), isActive: hasActiveItem(v.items, Date.now()) }))
+        : await loadWidgetData(item.widgetId, true).then(v => {
             const latest = v.items[0];
-            return { state: latest?.state ?? null, projectName: latest?.projectName ?? null, description: latest?.description ?? null, createdAt: latest?.createdAt ?? null, updatedAt: v.updatedAt, message: v.message, disconnected: v.disconnected };
+            return {
+              card: { state: latest?.state ?? null, projectName: latest?.projectName ?? null, description: latest?.description ?? null, createdAt: latest?.createdAt ?? null, updatedAt: v.updatedAt, message: v.message, disconnected: v.disconnected } satisfies CardData,
+              isActive: hasActiveItem(v.items, Date.now()),
+            };
           });
-      setData(next);
+      setData(next.card);
+      onActiveChange(item.widgetId, next.isActive);
       await redrawWidgets();
     } catch {
       Alert.alert('Widget action unavailable', 'Open widget settings and retry.');
@@ -133,8 +156,9 @@ function Card({ item, palette, manage, select }: { item: Instance; palette: (typ
   </Pressable>;
 }
 
-function StackedCard({ item, index, palette, manage, select, reducedMotion }: {
+function StackedCard({ item, index, palette, manage, select, reducedMotion, refreshTick, refreshMaxAgeMs, onActiveChange }: {
   item: Instance; index: number; palette: (typeof cardPalettes)[number]; manage: () => void; select: () => void; reducedMotion: boolean;
+  refreshTick: number; refreshMaxAgeMs: number; onActiveChange: (widgetId: number, active: boolean) => void;
 }) {
   const [translateY] = useState(() => new Animated.Value(0));
   const previousIndex = useRef(index);
@@ -147,13 +171,38 @@ function StackedCard({ item, index, palette, manage, select, reducedMotion }: {
     Animated.spring(translateY, { toValue: 0, speed: 18, bounciness: 0, useNativeDriver: true }).start();
   }, [index, reducedMotion, translateY]);
   return <Animated.View style={[{ height: cardHeight, marginTop: index ? -cardOverlap : 0, borderWidth: 2, borderColor: colors.paper, borderRadius: 30, backgroundColor: palette.bg, overflow: 'hidden' }, { transform: [{ translateY }] }]}>
-    <Card item={item} palette={palette} manage={manage} select={select} />
+    <Card item={item} palette={palette} manage={manage} select={select} refreshTick={refreshTick} refreshMaxAgeMs={refreshMaxAgeMs} onActiveChange={onActiveChange} />
   </Animated.View>;
 }
 
 export function Wallet({ items, manage }: { items: Instance[]; manage: (id: number) => void }) {
   const reducedMotion = useContext(ReducedMotion);
   const [selected, setSelected] = useState<number | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
+  const [refreshMaxAgeMs, setRefreshMaxAgeMs] = useState(FOREGROUND_RESUME_TTL_MS);
+  const [activeMap, setActiveMap] = useState<Record<number, boolean>>({});
+  const onActiveChange = useCallback((widgetId: number, active: boolean) => {
+    setActiveMap(current => (current[widgetId] === active ? current : { ...current, [widgetId]: active }));
+  }, []);
+  const anyActive = items.some(item => activeMap[item.widgetId]);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') {
+        setRefreshMaxAgeMs(FOREGROUND_RESUME_TTL_MS);
+        setRefreshTick(tick => tick + 1);
+      }
+    });
+    return () => subscription.remove();
+  }, []);
+  useEffect(() => {
+    const interval = anyActive ? FOREGROUND_ACTIVE_INTERVAL_MS : FOREGROUND_IDLE_INTERVAL_MS;
+    const timer = setInterval(() => {
+      if (AppState.currentState !== 'active') return;
+      setRefreshMaxAgeMs(interval);
+      setRefreshTick(tick => tick + 1);
+    }, interval);
+    return () => clearInterval(timer);
+  }, [anyActive]);
   const current = items.find(item => item.widgetId === selected)?.widgetId ?? items[items.length - 1]?.widgetId;
   const ordered = [...items.filter(item => item.widgetId !== current), ...items.filter(item => item.widgetId === current)];
   const position = items.findIndex(item => item.widgetId === current);
@@ -178,7 +227,7 @@ export function Wallet({ items, manage }: { items: Instance[]; manage: (id: numb
       {ordered.map((item, index) => {
         const originalIndex = items.findIndex(entry => entry.widgetId === item.widgetId);
         const palette = cardPalettes[Math.max(0, originalIndex) % cardPalettes.length]!;
-        return <StackedCard key={item.widgetId} item={item} index={index} palette={palette} manage={() => manage(item.widgetId)} select={() => select(item.widgetId)} reducedMotion={reducedMotion} />;
+        return <StackedCard key={item.widgetId} item={item} index={index} palette={palette} manage={() => manage(item.widgetId)} select={() => select(item.widgetId)} reducedMotion={reducedMotion} refreshTick={refreshTick} refreshMaxAgeMs={refreshMaxAgeMs} onActiveChange={onActiveChange} />;
       })}
     </View>
     {items.length > 1 && <View style={s.header}><Button quiet label="Previous" onPress={() => browse(-1)} /><Text style={s.note}>{position + 1} of {items.length}</Text><Button quiet label="Next" onPress={() => browse(1)} /></View>}

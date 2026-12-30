@@ -84,3 +84,39 @@ test('revoked connection returns disconnected state without leaking cached data'
   expect(result.disconnected).toBe(true);
   expect(result.items).toHaveLength(0);
 });
+
+test('auto-refresh uses 90s TTL for active workflow runs and 12m for completed runs', async () => {
+  const store = memoryStore();
+  let time = 1_000_000;
+  let calls = 0;
+  let state = 'in_progress';
+  const api: GitHubApi = {
+    account: async () => 'JeraldPascual',
+    repos: async () => [],
+    workflows: async () => [],
+    runs: async () => {
+      calls++;
+      return {
+        fetchedAt: time,
+        items: [{
+          id: '1',
+          scopeId: '10',
+          scopeName: 'JeraldPascual/Moss',
+          state,
+          createdAt: time,
+          description: 'Verify Android',
+          subtitle: 'main (push)',
+          dashboardUrl: 'https://github.com/JeraldPascual/Moss/actions/runs/1',
+        }],
+      };
+    },
+  };
+  const service = createGitHubWidgetData({ store, credentials: async () => credential, api, now: () => time });
+  await service.get(scope); expect(calls).toBe(1);
+  time += 60_000; await service.get(scope); expect(calls).toBe(1);
+  time += 30_000; await service.get(scope); expect(calls).toBe(2);
+  state = 'success';
+  time += 90_000; await service.get(scope); expect(calls).toBe(3);
+  time += 11 * 60_000; await service.get(scope); expect(calls).toBe(3);
+  time += 60_000; await service.get(scope); expect(calls).toBe(4);
+});

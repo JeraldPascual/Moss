@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { createVercelApi, dashboardUrl, VercelError, type Deployment, type VercelApi } from '../vercel/api';
 import type { Credential } from '../vercel/connection';
 import type { LocalStore, WidgetSettings } from '../instances/repository';
+import { delayedMessage, MANUAL_COOLDOWN_MS, shouldSkipFetch } from './refresh-policy';
 
 const savedDeployment = z.object({ id: z.string(), projectId: z.string(), projectName: z.string(), state: z.string(), createdAt: z.number().nonnegative(), environment: z.literal('production'), description: z.string(), dashboardUrl: z.string().nullable().transform(dashboardUrl) });
 const cacheSchema = z.object({ items: z.array(savedDeployment), updatedAt: z.number().nullable(), nextAttemptAt: z.number(), failures: z.number().int().nonnegative(), message: z.string().nullable(), disconnected: z.boolean() });
@@ -21,7 +22,7 @@ export function createWidgetData({ store, credentials, api = createVercelApi(), 
     const value = await credentials();
     return value?.id === settings.connectionId && await store.get(`revoked:${settings.connectionId}`) === null ? value : null;
   }
-  async function load(settings: WidgetSettings, manual: boolean): Promise<Cache> {
+  async function load(settings: WidgetSettings, manual: boolean, maxAgeMs?: number): Promise<Cache> {
     const credential = await authorized(settings);
     if (!credential) return disconnected();
     const key = cacheKey(settings);
@@ -29,14 +30,13 @@ export function createWidgetData({ store, credentials, api = createVercelApi(), 
     const previous = readCache(raw) ?? empty();
     const cooldownRaw = await store.get(`cooldown:${settings.connectionId}`);
     const cooldown = Number(cooldownRaw ?? 0);
-    const age = previous.updatedAt === null ? Infinity : now() - previous.updatedAt;
-    if (previous.nextAttemptAt > now() || cooldown > now() || (!manual && age < 30 * 60 * 1000)) {
-      return { ...previous, message: previous.message ?? (cooldown > now() ? 'Rate limited. Retry later.' : age >= 30 * 60 * 1000 ? 'Stale data. Refresh delayed.' : null) };
+    if (shouldSkipFetch({ updatedAt: previous.updatedAt, nextAttemptAt: previous.nextAttemptAt, cooldownUntil: cooldown, items: previous.items, manual, now: now(), maxAgeMs })) {
+      return { ...previous, message: delayedMessage({ existingMessage: previous.message, cooldownUntil: cooldown, updatedAt: previous.updatedAt, now: now() }) };
     }
     let result: Cache;
     try {
       const page = await api.deployments({ token: credential.token, teamId: settings.teamId, projectId: settings.projectId, cursor: null, signal: new AbortController().signal });
-      result = { items: page.items, updatedAt: now(), nextAttemptAt: now() + 60_000, failures: 0, message: null, disconnected: false };
+      result = { items: page.items, updatedAt: now(), nextAttemptAt: now() + MANUAL_COOLDOWN_MS, failures: 0, message: null, disconnected: false };
     } catch (error) {
       const failure = error instanceof VercelError ? error : new VercelError('network');
       const failures = Math.min(previous.failures + 1, 10);
@@ -50,10 +50,10 @@ export function createWidgetData({ store, credentials, api = createVercelApi(), 
     return result;
   }
   return {
-    async get(settings: WidgetSettings, manual = false): Promise<WidgetData> {
+    async get(settings: WidgetSettings, manual = false, maxAgeMs?: number): Promise<WidgetData> {
       const key = cacheKey(settings);
       let pending = inFlight.get(key);
-      if (!pending) { pending = load(settings, manual); inFlight.set(key, pending); }
+      if (!pending) { pending = load(settings, manual, maxAgeMs); inFlight.set(key, pending); }
       try { const result = await pending; return await authorized(settings) ? result : disconnected(); } finally { if (inFlight.get(key) === pending) inFlight.delete(key); }
     },
   };
