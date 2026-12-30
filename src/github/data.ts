@@ -3,6 +3,7 @@ import { createGitHubApi, GitHubError, githubUrl, type GitHubApi } from './api';
 import type { Credential } from '../vercel/connection';
 import type { LocalStore } from '../instances/repository';
 import type { NormalizedItem } from '../providers/types';
+import { delayedMessage, MANUAL_COOLDOWN_MS, shouldSkipFetch } from '../widgets/refresh-policy';
 
 export type GitHubScope = {
   connectionId: string;
@@ -85,7 +86,7 @@ export function createGitHubWidgetData({
       : null;
   }
 
-  async function load(scope: GitHubScope, manual: boolean): Promise<GitHubCache> {
+  async function load(scope: GitHubScope, manual: boolean, maxAgeMs?: number): Promise<GitHubCache> {
     const credential = await authorized(scope);
     if (!credential) return disconnected();
     const key = githubCacheKey(scope);
@@ -93,11 +94,10 @@ export function createGitHubWidgetData({
     const previous = readCache(raw) ?? empty();
     const cooldownRaw = await store.get(`gh-cooldown:${scope.connectionId}`);
     const cooldown = Number(cooldownRaw ?? 0);
-    const age = previous.updatedAt === null ? Infinity : now() - previous.updatedAt;
-    if (previous.nextAttemptAt > now() || cooldown > now() || (!manual && age < 30 * 60 * 1000)) {
+    if (shouldSkipFetch({ updatedAt: previous.updatedAt, nextAttemptAt: previous.nextAttemptAt, cooldownUntil: cooldown, items: previous.items, manual, now: now(), maxAgeMs })) {
       return {
         ...previous,
-        message: previous.message ?? (cooldown > now() ? 'Rate limited. Retry later.' : age >= 30 * 60 * 1000 ? 'Stale data. Refresh delayed.' : null),
+        message: delayedMessage({ existingMessage: previous.message, cooldownUntil: cooldown, updatedAt: previous.updatedAt, now: now() }),
       };
     }
 
@@ -113,7 +113,7 @@ export function createGitHubWidgetData({
       result = {
         items: page.items,
         updatedAt: now(),
-        nextAttemptAt: now() + 60_000,
+        nextAttemptAt: now() + MANUAL_COOLDOWN_MS,
         failures: 0,
         message: null,
         disconnected: false,
@@ -143,11 +143,11 @@ export function createGitHubWidgetData({
   }
 
   return {
-    async get(scope: GitHubScope, manual = false): Promise<GitHubWidgetData> {
+    async get(scope: GitHubScope, manual = false, maxAgeMs?: number): Promise<GitHubWidgetData> {
       const key = githubCacheKey(scope);
       let pending = inFlight.get(key);
       if (!pending) {
-        pending = load(scope, manual);
+        pending = load(scope, manual, maxAgeMs);
         inFlight.set(key, pending);
       }
       try {

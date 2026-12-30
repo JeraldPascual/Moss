@@ -7,6 +7,6 @@ const githubData = createGitHubWidgetData({
   credentials: () => githubVault.read(),
 });
 
-export function loadGitHubWidgetData(scope: GitHubScope, manual = false): Promise<GitHubWidgetData> {
-  return githubData.get(scope, manual);
+export function loadGitHubWidgetData(scope: GitHubScope, manual = false, maxAgeMs?: number): Promise<GitHubWidgetData> {
+  return githubData.get(scope, manual, maxAgeMs);
 }

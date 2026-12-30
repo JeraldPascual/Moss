@@ -67,4 +67,10 @@ public final class MossWidgetsModule extends ReactContextBaseJavaModule {
       promise.resolve(manager.requestPinAppWidget(provider, null, result));
     } catch (Exception error) { promise.reject("PIN", "Android could not open widget placement."); }
   }
+  @ReactMethod public void scheduleRefresh(boolean hasWidgets, double activeDelayMs, Promise promise) {
+    try {
+      MossRefreshScheduler.schedule(getReactApplicationContext(), hasWidgets, (long) Math.max(0, activeDelayMs));
+      promise.resolve(null);
+    } catch (Exception error) { promise.reject("SCHEDULE", "Background refresh could not be scheduled."); }
+  }
 }

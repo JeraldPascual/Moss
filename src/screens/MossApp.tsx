@@ -7,6 +7,7 @@ import { instances, widgetBridge } from '../instances/native';
 import { instanceSchema, type Instance, type WidgetSettings, type WidgetSize } from '../instances/repository';
 import { githubWidgetProviders, isGitHubProvider, widgetProviders } from '../instances/widget-types';
 import { redrawWidgets, widgetElement } from '../widgets/runtime';
+import { FOREGROUND_RESUME_TTL_MS } from '../widgets/refresh-policy';
 import { widgetLayout } from '../widgets/VercelWidget';
 import { Wallet } from './Wallet';
 import { ChubbyIcon } from '../components/ChubbyIcon';
@@ -91,7 +92,12 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
     const handleUrl = (url: string) => { const match = /^moss:\/\/widget\/(\d+)$/.exec(url); if (match) void edit(Number(match[1])); };
     void Linking.getInitialURL().then(url => { if (url) handleUrl(url); });
     const links = Linking.addEventListener('url', event => handleUrl(event.url));
-    const active = AppState.addEventListener('change', value => { if (value === 'active') void reloadWallet(); });
+    const active = AppState.addEventListener('change', value => {
+      if (value === 'active') {
+        void reloadWallet();
+        if (!configuration) void redrawWidgets(undefined, FOREGROUND_RESUME_TTL_MS).catch(() => {});
+      }
+    });
     return () => { links.remove(); active.remove(); };
   }, [configuration, edit, reloadWallet]);
   const connectionId = state.kind === 'connected' ? state.connectionId : null;
@@ -151,7 +157,7 @@ export function MossApp({ configuration }: { configuration?: WidgetConfiguration
       if (current.kind === 'connected' && current.connectionId === id) return;
       void connection.restore();
     });
-    void connection.restore().then(() => { if (!configuration) return redrawWidgets(); }).catch(() => setFeedback('Home-screen widgets could not be updated. Reopen Moss and retry.'));
+    void connection.restore().then(() => { if (!configuration) return redrawWidgets(undefined, FOREGROUND_RESUME_TTL_MS); }).catch(() => setFeedback('Home-screen widgets could not be updated. Reopen Moss and retry.'));
     return () => { unsubscribe(); connection.dispose(); };
   }, [configuration, connection]);
   function cancelSetup() {
