@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "projectId": "6f24d5a9-d162-47f8-b9e8-ede0063dca32",
+  "checksApproved": true,
+  "signingRequired": true,
+  "protectedPaths": [
+    ".anth-project.json",
+    "package.json",
+    "bun.lock"
+  ],
+  "checks": [
+    {
+      "id": "test",
+      "command": "bun",
+      "args": [
+        "run",
+        "test"
+      ],
+      "cwd": ".",
+      "timeoutMs": 120000,
+      "required": true
+    },
+    {
+      "id": "lint",
+      "command": "bun",
+      "args": [
+        "run",
+        "lint"
+      ],
+      "cwd": ".",
+      "timeoutMs": 120000,
+      "required": true
+    },
+    {
+      "id": "typecheck",
+      "command": "bun",
+      "args": [
+        "run",
+        "typecheck"
+      ],
+      "cwd": ".",
+      "timeoutMs": 120000,
+      "required": true
+    }
+  ]
+}

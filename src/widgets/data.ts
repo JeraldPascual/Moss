@@ -31,7 +31,7 @@ export function createWidgetData({ store, credentials, api = createVercelApi(), 
     const cooldownRaw = await store.get(`cooldown:${settings.connectionId}`);
     const cooldown = Number(cooldownRaw ?? 0);
     if (shouldSkipFetch({ updatedAt: previous.updatedAt, nextAttemptAt: previous.nextAttemptAt, cooldownUntil: cooldown, items: previous.items, manual, now: now(), maxAgeMs })) {
-      return { ...previous, message: delayedMessage({ existingMessage: previous.message, cooldownUntil: cooldown, updatedAt: previous.updatedAt, now: now() }) };
+      return { ...previous, message: delayedMessage({ existingMessage: previous.message, cooldownUntil: cooldown, updatedAt: previous.updatedAt, items: previous.items, now: now() }) };
     }
     let result: Cache;
     try {
