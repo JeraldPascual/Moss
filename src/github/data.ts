@@ -97,7 +97,7 @@ export function createGitHubWidgetData({
     if (shouldSkipFetch({ updatedAt: previous.updatedAt, nextAttemptAt: previous.nextAttemptAt, cooldownUntil: cooldown, items: previous.items, manual, now: now(), maxAgeMs })) {
       return {
         ...previous,
-        message: delayedMessage({ existingMessage: previous.message, cooldownUntil: cooldown, updatedAt: previous.updatedAt, now: now() }),
+        message: delayedMessage({ existingMessage: previous.message, cooldownUntil: cooldown, updatedAt: previous.updatedAt, items: previous.items, now: now() }),
       };
     }
 

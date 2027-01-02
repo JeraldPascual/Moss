@@ -63,17 +63,20 @@ export function delayedMessage({
   existingMessage,
   cooldownUntil,
   updatedAt,
+  items,
   now,
 }: {
   existingMessage: string | null;
   cooldownUntil: number;
   updatedAt: number | null;
+  items?: readonly RefreshItem[];
   now: number;
 }): string | null {
   if (existingMessage) return existingMessage;
   if (cooldownUntil > now) return 'Rate limited. Retry later.';
   const age = updatedAt === null ? Infinity : now - updatedAt;
-  if (age >= IDLE_CACHE_TTL_MS) return 'Stale data. Refresh delayed.';
+  const ttl = items ? cacheTtlMs(items, now) : IDLE_CACHE_TTL_MS;
+  if (age >= ttl) return 'Stale data. Refresh delayed.';
   return null;
 }
 
